@@ -4,6 +4,25 @@
     {
       "date": "2026-11-29",
       "title": {
+        "zh": "补全分组管理",
+        "en": "Group management updates"
+      },
+      "changes": {
+        "zh": [
+          "分组列表支持翻页、服务端排序、状态和独占筛选、自定义列，显示订阅额度、用量和实时容量。",
+          "支持创建订阅分组，设置日／周／月额度、分组 RPM、高峰倍率、利润控制、多语言名称与描述，并从其他分组复制账号。",
+          "按平台提供图片、视频、搜索与语音定价，补齐 OpenAI Fast／Ultra Fast、Live、Messages 映射、Codex 模型清单、推理强度和账号筛选策略。"
+        ],
+        "en": [
+          "Paginate, sort and filter groups, customize columns and inspect subscription limits, usage and live capacity.",
+          "Configure subscriptions, group RPM, peak rates, margin controls and localized text, and copy accounts from other groups.",
+          "Added platform-specific media, search and voice pricing, OpenAI service tiers, Live, Messages mappings, Codex manifest accounts, reasoning policies and account filters."
+        ]
+      }
+    },
+    {
+      "date": "2026-11-29",
+      "title": {
         "zh": "修复 OpenAI 渠道监控的配额账号选择",
         "en": "Fix OpenAI quota account selection"
       },

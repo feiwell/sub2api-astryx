@@ -1,9 +1,18 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Card } from '@astryxdesign/core/Card'
 import { Text } from '@astryxdesign/core/Text'
 import { Button } from '@astryxdesign/core/Button'
 import { Badge } from '@astryxdesign/core/Badge'
-import { Table, proportional, pixel, useTableStickyColumns, type TableColumn } from '@astryxdesign/core/Table'
+import {
+  Table,
+  proportional,
+  pixel,
+  useTableStickyColumns,
+  useTablePagination,
+  useTableSortable,
+  type TableSortState,
+  type TableColumn,
+} from '@astryxdesign/core/Table'
 import { HStack, VStack } from '@astryxdesign/core/Stack'
 import { TextInput } from '@astryxdesign/core/TextInput'
 import { Selector } from '@astryxdesign/core/Selector'
@@ -14,7 +23,10 @@ import { EmptyState } from '@astryxdesign/core/EmptyState'
 import { Icon } from '@astryxdesign/core/Icon'
 import { Grid } from '@astryxdesign/core/Grid'
 import { NumberInput } from '@astryxdesign/core/NumberInput'
-import { CheckboxInput } from '@astryxdesign/core/CheckboxInput'
+import { ColumnPicker, useHiddenColumns } from '~/components/usage/ColumnPicker'
+import { listPlatforms } from '@/constants/platformCatalog'
+import { GroupExtraFields, GroupTranslations } from './groups/GroupExtraFields'
+import { groupFieldProblem, changeGroupPlatform, normalizeGroupFields } from './groups/groupFields'
 import { MoreMenu } from '@astryxdesign/core/MoreMenu'
 import type { DropdownMenuOption } from '@astryxdesign/core/DropdownMenu'
 import { useMediaQuery } from '@astryxdesign/core/hooks'
@@ -39,11 +51,7 @@ import { GroupRateMultipliersDialog } from './groups/GroupRateMultipliersDialog'
 import { LoadingOverlay } from '~/components/common/LoadingOverlay'
 import { GroupRPMOverridesDialog } from './groups/GroupRPMOverridesDialog'
 import { GroupSortOrderDialog } from './groups/GroupSortOrderDialog'
-import {
-  GroupModelAllowlistSection,
-  GroupModelPricingSection,
-  GroupRoutingSection,
-} from './groups/GroupEditorSections'
+import { GroupModelAllowlistSection, GroupModelPricingSection, GroupRoutingSection } from './groups/GroupEditorSections'
 import {
   buildFallbackGroupOptions,
   buildGroupEditorPayload,
@@ -55,9 +63,6 @@ import {
   useGroupEditorState,
   validateGroupEditorState,
 } from './groups/groupEditorState'
-
-// Labels come from admin.groups.platforms.<value>
-const PLATFORMS = ['anthropic', 'openai', 'gemini', 'antigravity', 'grok', 'kimi', 'zhipu', 'deepseek', 'minimax', 'composite'] as const
 
 const PINNED_ACTIONS = { endKeys: ['actions'] }
 const NO_PINNED_COLUMNS = {}
@@ -76,8 +81,35 @@ export function AdminGroupsPage() {
   const [loading, setLoading] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const [platformFilter, setPlatformFilter] = useState<string>('')
-  const [page] = useState(1)
-  const [pageSize] = useState(20)
+  const [page, setPage] = useState(1)
+  const [pageSize, setPageSize] = useState(20)
+  const [total, setTotal] = useState(0)
+  const [statusFilter, setStatusFilter] = useState('')
+  const [exclusiveFilter, setExclusiveFilter] = useState('')
+  const [sort, setSort] = useState<TableSortState>([])
+  const sortPlugin = useTableSortable<GroupRow>({
+    sort,
+    onSortChange: (next) => {
+      setSort(next)
+      setPage(1)
+    },
+  })
+  const pagination = useTablePagination<GroupRow>({
+    page,
+    onPageChange: setPage,
+    totalItems: total,
+    pageSize,
+    pageSizeOptions: [10, 20, 50, 100],
+    onPageSizeChange: (n) => {
+      setPageSize(n)
+      setPage(1)
+    },
+  })
+  const [hidden, setHidden] = useHiddenColumns('group-hidden-columns', ['id'])
+  const request = useRef(0)
+  const editRequest = useRef(0)
+  const originalEditor = useRef<ReturnType<typeof buildGroupEditorPayload> | null>(null)
+  const [groupChoices, setGroupChoices] = useState<AdminGroup[]>([])
 
   const [showCreateModal, setShowCreateModal] = useState(false)
   const [showEditModal, setShowEditModal] = useState(false)
@@ -106,42 +138,66 @@ export function AdminGroupsPage() {
 
   const [editForm, setEditForm] = useState<UpdateGroupRequest>({})
 
-  // Live concurrency per group, keyed by group id. Supplementary: a failed call
-  // leaves the column blank instead of failing the page.
-  const [capacity, setCapacity] = useState<Record<number, { used: number; max: number }>>({})
-
-  const loadCapacity = useCallback(async () => {
+  type UsageRow = Awaited<ReturnType<typeof adminAPI.groups.getUsageSummary>>[number]
+  type CapacityRow = Awaited<ReturnType<typeof adminAPI.groups.getCapacitySummary>>[number]
+  const [usage, setUsage] = useState<Record<number, UsageRow>>({})
+  const [capacity, setCapacity] = useState<Record<number, CapacityRow>>({})
+  const loadChoices = async () => {
     try {
-      const rows = await adminAPI.groups.getCapacitySummary()
-      const next: Record<number, { used: number; max: number }> = {}
-      for (const row of rows) {
-        next[row.group_id] = { used: row.concurrency_used, max: row.concurrency_max }
-      }
-      setCapacity(next)
+      setGroupChoices(await adminAPI.groups.getAllIncludingInactive())
     } catch {
-      setCapacity({})
+      setGroupChoices(groups)
     }
-  }, [])
-
+  }
   const loadGroups = useCallback(async () => {
+    const seq = ++request.current
     setLoading(true)
     try {
-      const filters: any = {}
+      const filters: NonNullable<Parameters<typeof adminAPI.groups.list>[2]> = {
+        sort_by: sort[0]?.sortKey ?? 'sort_order',
+        sort_order: sort[0]?.direction === 'descending' ? 'desc' : 'asc',
+      }
+      if (statusFilter) filters.status = statusFilter as 'active' | 'inactive'
+      if (!isSimpleMode && exclusiveFilter) filters.is_exclusive = exclusiveFilter === 'true'
       if (searchQuery) filters.search = searchQuery
-      if (platformFilter) filters.platform = platformFilter
+      if (platformFilter) filters.platform = platformFilter as GroupPlatform
 
       const response = await adminAPI.groups.list(page, pageSize, filters)
+      if (seq !== request.current) return
+      setTotal(response.total ?? response.items.length)
+      const last = Math.max(1, Math.ceil((response.total ?? response.items.length) / pageSize))
+      if (page > last) {
+        setPage(last)
+        return
+      }
       setGroups(response.items)
-      void loadCapacity()
+      if (!isSimpleMode) {
+        const summaries = async <T extends { group_id: number }>(
+          fetch: () => Promise<T[]>,
+          set: (r: Record<number, T>) => void,
+        ) => {
+          try {
+            const rows = await fetch()
+            if (request.current === seq) set(Object.fromEntries(rows.map((r) => [r.group_id, r])))
+          } catch {
+            if (request.current === seq) set({})
+          }
+        }
+        void summaries(adminAPI.groups.getCapacitySummary, setCapacity)
+        void summaries(adminAPI.groups.getUsageSummary, setUsage)
+      }
     } catch (error: any) {
-      toast.error(error.message || t('admin.groups.failedToLoad'))
+      if (seq === request.current) toast.error(error.message || t('admin.groups.failedToLoad'))
     } finally {
-      setLoading(false)
+      if (seq === request.current) setLoading(false)
     }
-  }, [page, pageSize, searchQuery, platformFilter, t, loadCapacity])
+  }, [page, pageSize, searchQuery, platformFilter, statusFilter, exclusiveFilter, sort, isSimpleMode, t])
 
   useEffect(() => {
-    loadGroups()
+    void loadGroups()
+    return () => {
+      request.current++
+    }
   }, [loadGroups])
 
   const openCreateModal = () => {
@@ -155,15 +211,22 @@ export function AdminGroupsPage() {
       long_context_pricing_enabled: true,
     })
     createEditor.setState(createGroupEditorState())
+    editRequest.current++
     setShowCreateModal(true)
+    if (!isSimpleMode) void loadChoices()
     // Simple mode submits name/description/platform only, so no candidates needed
     if (!isSimpleMode) void createEditor.loadAllowlistCandidates(0, 'anthropic')
   }
 
   const handleCreate = async () => {
+    if (!createForm.name.trim()) {
+      toast.error(t('admin.groups.nameRequired'))
+      return
+    }
     const platform = createForm.platform || 'anthropic'
     if (!isSimpleMode) {
-      const error = validateGroupEditorState(createEditor.state, t)
+      const problem = groupFieldProblem(createForm, platform)
+      const error = problem ? t(problem) : validateGroupEditorState(createEditor.state, t)
       if (error) {
         toast.error(error)
         return
@@ -173,8 +236,16 @@ export function AdminGroupsPage() {
     setSubmitting(true)
     try {
       const payload: CreateGroupRequest = isSimpleMode
-        ? { name: createForm.name, description: createForm.description, platform: createForm.platform }
-        : { ...createForm, ...buildGroupEditorPayload(createEditor.state, platform, 'create') }
+        ? {
+            name: createForm.name,
+            description: createForm.description,
+            i18n: createForm.i18n,
+            platform: createForm.platform,
+          }
+        : {
+            ...normalizeGroupFields(createForm, false),
+            ...buildGroupEditorPayload(createEditor.state, platform, 'create'),
+          }
       await adminAPI.groups.create(payload)
       toast.success(t('admin.groups.groupCreated'))
       setShowCreateModal(false)
@@ -198,9 +269,14 @@ export function AdminGroupsPage() {
 
   const handleEdit = async () => {
     if (!editingGroup) return
+    if (!editForm.name?.trim()) {
+      toast.error(t('admin.groups.nameRequired'))
+      return
+    }
     const platform = editingGroup.platform
     if (!isSimpleMode) {
-      const error = validateGroupEditorState(editEditor.state, t)
+      const problem = groupFieldProblem({ ...editingGroup, ...editForm }, platform)
+      const error = problem ? t(problem) : validateGroupEditorState(editEditor.state, t)
       if (error) {
         toast.error(error)
         return
@@ -209,9 +285,18 @@ export function AdminGroupsPage() {
 
     setSubmitting(true)
     try {
+      // Only send changed editor sections. Reading an older UI representation of a
+      // price or routing record must not overwrite extended metadata on a rename.
+      const editorFields = buildGroupEditorPayload(editEditor.state, platform, 'edit')
+      const editorPatch = Object.fromEntries(
+        Object.entries(editorFields).filter(
+          ([key, value]) =>
+            JSON.stringify(value) !== JSON.stringify(originalEditor.current?.[key as keyof typeof editorFields]),
+        ),
+      )
       const payload: UpdateGroupRequest = isSimpleMode
-        ? editForm
-        : { ...editForm, ...buildGroupEditorPayload(editEditor.state, platform, 'edit') }
+        ? { name: editForm.name, description: editForm.description, i18n: editForm.i18n }
+        : { ...normalizeGroupFields(editForm, true), ...editorPatch }
       await adminAPI.groups.update(editingGroup.id, payload)
       toast.success(t('admin.groups.groupUpdated'))
       setShowEditModal(false)
@@ -254,6 +339,18 @@ export function AdminGroupsPage() {
   }
 
   const openEditModal = async (group: AdminGroup) => {
+    const seq = ++editRequest.current
+    try {
+      group = await adminAPI.groups.getById(group.id)
+      const rules = isSimpleMode ? [] : await convertApiFormatToRoutingRules(group.model_routing)
+      if (seq !== editRequest.current) return
+      const state = groupEditorStateFromGroup(group, rules)
+      originalEditor.current = buildGroupEditorPayload(state, group.platform, 'edit')
+      editEditor.setState(state)
+    } catch (e) {
+      if (seq === editRequest.current) toast.error(extractApiErrorMessage(e, t('admin.groups.failedToLoad')))
+      return
+    }
     setEditingGroup(group)
     setEditForm({
       name: group.name,
@@ -263,12 +360,9 @@ export function AdminGroupsPage() {
       status: group.status,
       subscription_type: group.subscription_type,
     })
-    editEditor.setState(groupEditorStateFromGroup(group, []))
     setShowEditModal(true)
     if (isSimpleMode) return
-    // Routing rules resolve account names asynchronously, like the Vue view
-    const routingRules = await convertApiFormatToRoutingRules(group.model_routing)
-    editEditor.setState((prev) => ({ ...prev, model_routing_rules: routingRules }))
+    void loadChoices()
     void editEditor.loadAllowlistCandidates(group.id, group.platform)
   }
 
@@ -279,7 +373,7 @@ export function AdminGroupsPage() {
 
   // Switching the create platform resets the allowlist and reloads its candidates
   const changeCreatePlatform = (platform: GroupPlatform) => {
-    setCreateForm((f) => ({ ...f, platform }))
+    setCreateForm((f) => ({ ...changeGroupPlatform(f, platform), name: f.name }))
     createEditor.setState((prev) => groupEditorStateForPlatform(prev, platform))
     if (!isSimpleMode) void createEditor.loadAllowlistCandidates(0, platform)
   }
@@ -287,30 +381,29 @@ export function AdminGroupsPage() {
   const noFallbackLabel = t('admin.groups.claudeCode.noFallback')
   const noInvalidRequestFallbackLabel = t('admin.groups.invalidRequestFallback.noFallback')
   const createFallbackOptions = useMemo(
-    () => buildFallbackGroupOptions(groups, noFallbackLabel),
-    [groups, noFallbackLabel],
+    () => buildFallbackGroupOptions(groupChoices, noFallbackLabel),
+    [groupChoices, noFallbackLabel],
   )
   const createInvalidRequestFallbackOptions = useMemo(
-    () => buildInvalidRequestFallbackOptions(groups, noInvalidRequestFallbackLabel),
-    [groups, noInvalidRequestFallbackLabel],
+    () => buildInvalidRequestFallbackOptions(groupChoices, noInvalidRequestFallbackLabel),
+    [groupChoices, noInvalidRequestFallbackLabel],
   )
   const editFallbackOptions = useMemo(
-    () => buildFallbackGroupOptions(groups, noFallbackLabel, editingGroup?.id),
-    [groups, noFallbackLabel, editingGroup?.id],
+    () => buildFallbackGroupOptions(groupChoices, noFallbackLabel, editingGroup?.id),
+    [groupChoices, noFallbackLabel, editingGroup?.id],
   )
   const editInvalidRequestFallbackOptions = useMemo(
-    () => buildInvalidRequestFallbackOptions(groups, noInvalidRequestFallbackLabel, editingGroup?.id),
-    [groups, noInvalidRequestFallbackLabel, editingGroup?.id],
+    () => buildInvalidRequestFallbackOptions(groupChoices, noInvalidRequestFallbackLabel, editingGroup?.id),
+    [groupChoices, noInvalidRequestFallbackLabel, editingGroup?.id],
   )
 
-  const rows: GroupRow[] = groups.map(g => ({ ...g, __id: String(g.id) }))
+  const rows: GroupRow[] = groups.map((g) => ({ ...g, __id: String(g.id) }))
 
-  const platformLabel = (platform: string) => {
-    const key = `admin.groups.platforms.${platform}`
-    const label = t(key)
-    return label === key ? platform : label
-  }
-  const platformOptions = PLATFORMS.map((value) => ({ value, label: platformLabel(value) }))
+  const platformOptions = [
+    ...listPlatforms().map((p) => ({ value: p.id, label: p.display_name })),
+    { value: 'composite', label: t('admin.groups.platforms.composite') },
+  ]
+  const platformLabel = (id: string) => platformOptions.find((p) => p.value === id)?.label ?? id
   const statusOptions = [
     { value: 'active', label: t('common.active') },
     { value: 'inactive', label: t('common.inactive') },
@@ -327,7 +420,11 @@ export function AdminGroupsPage() {
       key: 'name',
       header: t('admin.groups.columns.name'),
       width: proportional(3),
-      renderCell: (group: GroupRow) => <Text type="body" weight="medium">{group.name}</Text>,
+      renderCell: (group: GroupRow) => (
+        <Text type="body" weight="medium">
+          {group.name}
+        </Text>
+      ),
     },
     {
       key: 'platform',
@@ -356,7 +453,73 @@ export function AdminGroupsPage() {
       key: 'account_count',
       header: t('admin.groups.columns.accounts'),
       width: pixel(100),
-      renderCell: (group: GroupRow) => <Text type="body">{group.account_count || 0}</Text>,
+      renderCell: (group: GroupRow) => (
+        <VStack gap={1}>
+          <Text type="body">
+            {t('admin.groups.accountsTotal')} {group.account_count || 0}
+          </Text>
+          <Text type="supporting">
+            {t('admin.groups.accountsAvailable')} {group.active_account_count || 0} ·{' '}
+            {t('admin.groups.accountsRateLimited')} {group.rate_limited_account_count || 0}
+          </Text>
+        </VStack>
+      ),
+    },
+    {
+      key: 'billing_type',
+      header: t('admin.groups.columns.billingType'),
+      width: pixel(125),
+      renderCell: (g) => (
+        <VStack gap={1}>
+          <Text type="body">{t(`admin.groups.subscription.${g.subscription_type || 'standard'}`)}</Text>
+          {g.subscription_type === 'subscription' && (
+            <>
+              <Text type="supporting">
+                {(['daily', 'weekly', 'monthly'] as const)
+                  .flatMap((k, i) =>
+                    g[`${k}_limit_usd`]
+                      ? [
+                          `$${g[`${k}_limit_usd`]} / ${t(['admin.groups.limitDay', 'admin.groups.limitWeek', 'admin.groups.limitMonth'][i])}`,
+                        ]
+                      : [],
+                  )
+                  .join(' · ') || t('admin.groups.subscription.noLimit')}
+              </Text>
+              {usage[g.id] && (
+                <Text type="supporting">
+                  {t('admin.groups.usageTotal')}: ${usage[g.id].total_cost.toFixed(2)}
+                </Text>
+              )}
+            </>
+          )}
+        </VStack>
+      ),
+    },
+    {
+      key: 'is_exclusive',
+      header: t('admin.groups.columns.type'),
+      width: pixel(110),
+      renderCell: (g) => t(g.is_exclusive ? 'admin.groups.exclusive' : 'admin.groups.nonExclusive'),
+    },
+    {
+      key: 'usage',
+      header: t('admin.groups.columns.usage'),
+      width: pixel(160),
+      renderCell: (g) => {
+        const u = usage[g.id]
+        return u ? (
+          <VStack gap={1}>
+            {(['today', 'yesterday', 'total'] as const).map((k, i) => (
+              <Text key={k} type="supporting">
+                {t(['admin.groups.usageToday', 'admin.groups.usageYesterday', 'admin.groups.usageTotal'][i])}: $
+                {u[`${k}_cost`].toFixed(2)}
+              </Text>
+            ))}
+          </VStack>
+        ) : (
+          '—'
+        )
+      },
     },
     {
       key: 'capacity',
@@ -367,7 +530,10 @@ export function AdminGroupsPage() {
         if (!live) return <Text type="supporting">—</Text>
         return (
           <Text type="body">
-            {live.used} / {live.max}
+            {t('admin.groups.concurrencyCapacity')}: {live.concurrency_used}/{live.concurrency_max}
+            {live.sessions_max > 0 &&
+              ` · ${t('admin.groups.sessionCapacity')}: ${live.sessions_used}/${live.sessions_max}`}
+            {live.rpm_max > 0 && ` · RPM: ${live.rpm_used}/${live.rpm_max}`}
           </Text>
         )
       },
@@ -386,7 +552,10 @@ export function AdminGroupsPage() {
             onClick: () => void handleDuplicate(group),
           })
           if (group.platform === 'composite') {
-            items.push({ label: t('admin.groups.compositeRoutes.action'), onClick: () => setCompositeRoutesGroup(group) })
+            items.push({
+              label: t('admin.groups.compositeRoutes.action'),
+              onClick: () => setCompositeRoutesGroup(group),
+            })
           }
           items.push(
             { label: t('admin.groups.rateMultipliers'), onClick: () => setRateMultipliersGroup(group) },
@@ -410,354 +579,383 @@ export function AdminGroupsPage() {
               icon={<Icon icon={PencilSquareIcon} />}
               onClick={() => void openEditModal(group)}
             />
-            <MoreMenu
-              label={`${t('common.more')} · ${group.name}`}
-              size="sm"
-              alignment="end"
-              items={items}
-            />
+            <MoreMenu label={`${t('common.more')} · ${group.name}`} size="sm" alignment="end" items={items} />
           </HStack>
         )
       },
     },
   ]
 
+  const modeColumns = columns.filter(
+    (c) => !isSimpleMode || !['usage', 'capacity', 'rate_multiplier', 'is_exclusive', 'billing_type'].includes(c.key),
+  )
+  const choices = modeColumns
+    .filter((c) => !['name', 'actions'].includes(c.key))
+    .map((c) => ({ key: c.key, label: String(c.header) }))
+  const visible = modeColumns
+    .filter((c) => !choices.some((x) => x.key === c.key) || !hidden.includes(c.key))
+    .map((c) => ({ ...c, sortable: !['usage', 'capacity', 'actions'].includes(c.key) }))
   return (
     <Page title={t('admin.groups.title')} description={t('admin.groups.description')}>
-          <VStack gap={6} hAlign="stretch">
-            {/* Filters */}
-            <Card padding={4}>
-              <VStack gap={3}>
-                <Grid columns={{ minWidth: 200, repeat: 'fit' }} gap={3}>
+      <VStack gap={6} hAlign="stretch">
+        {/* Filters */}
+        <Card padding={4}>
+          <VStack gap={3}>
+            <Grid columns={{ minWidth: 200, repeat: 'fit' }} gap={3}>
+              <TextInput
+                label={t('common.search')}
+                value={searchQuery}
+                onChange={(v) => {
+                  setPage(1)
+                  setSearchQuery(v)
+                }}
+                placeholder={t('admin.groups.searchGroups')}
+              />
+              <Selector
+                label={t('admin.groups.columns.platform')}
+                value={platformFilter}
+                onChange={(v) => {
+                  setPage(1)
+                  setPlatformFilter(v)
+                }}
+                options={[{ value: '', label: t('admin.groups.platforms.all') }, ...platformOptions]}
+              />
+              <Selector
+                label={t('admin.groups.form.status')}
+                value={statusFilter}
+                options={[{ value: '', label: t('admin.groups.allStatus') }, ...statusOptions]}
+                onChange={(v) => {
+                  setPage(1)
+                  setStatusFilter(v)
+                }}
+              />
+              {!isSimpleMode && (
+                <Selector
+                  label={t('admin.groups.columns.type')}
+                  value={exclusiveFilter}
+                  options={[
+                    { value: '', label: t('admin.groups.allGroups') },
+                    { value: 'true', label: t('admin.groups.exclusive') },
+                    { value: 'false', label: t('admin.groups.nonExclusive') },
+                  ]}
+                  onChange={(v) => {
+                    setPage(1)
+                    setExclusiveFilter(v)
+                  }}
+                />
+              )}
+            </Grid>
+            <HStack gap={2} wrap="wrap">
+              <ColumnPicker columns={choices} hidden={hidden} onChange={setHidden} />
+              <Button
+                label={t('admin.groups.createGroup')}
+                variant="primary"
+                icon={<Icon icon={PlusIcon} />}
+                onClick={openCreateModal}
+              />
+              {/* Gap 44: sort order entry point */}
+              {!isSimpleMode && (
+                <Button
+                  label={t('admin.groups.sortOrder')}
+                  variant="secondary"
+                  icon={<Icon icon={ArrowsUpDownIcon} />}
+                  onClick={() => setShowSortDialog(true)}
+                />
+              )}
+              <Button
+                label={t('common.refresh')}
+                variant="secondary"
+                icon={<Icon icon={ArrowPathIcon} />}
+                onClick={loadGroups}
+                isLoading={loading}
+              />
+            </HStack>
+          </VStack>
+        </Card>
+
+        {/* Table */}
+        <Card padding={0} style={{ position: 'relative' }}>
+          {loading && rows.length === 0 ? (
+            <VStack hAlign="center" minHeight={400} paddingBlockStart={10}>
+              <Spinner />
+            </VStack>
+          ) : rows.length === 0 ? (
+            <VStack hAlign="center" minHeight={400} paddingBlockStart={10}>
+              <EmptyState
+                icon={<Icon icon={MagnifyingGlassIcon} />}
+                title={t('admin.groups.noGroupsYet')}
+                description={t('admin.groups.createFirstGroup')}
+              />
+            </VStack>
+          ) : (
+            <Table
+              columns={visible}
+              data={rows}
+              idKey="__id"
+              plugins={{ pinned, pagination, sort: sortPlugin }}
+              density="compact"
+              dividers="rows"
+              hasHover
+            />
+          )}
+          <LoadingOverlay show={loading && rows.length > 0} />
+        </Card>
+      </VStack>
+
+      {/* Create Modal */}
+      {showCreateModal && (
+        <Dialog
+          isOpen={showCreateModal}
+          onOpenChange={(open) => setShowCreateModal(open)}
+          width={720}
+          maxHeight="85dvh"
+          purpose="form"
+        >
+          <Layout
+            header={
+              <DialogHeader title={t('admin.groups.createGroup')} onOpenChange={(open) => setShowCreateModal(open)} />
+            }
+            content={
+              <LayoutContent>
+                <VStack gap={4} hAlign="stretch">
                   <TextInput
-                    label={t('common.search')}
-                    value={searchQuery}
-                    onChange={setSearchQuery}
-                    placeholder={t('admin.groups.searchGroups')}
+                    label={t('admin.groups.form.nameLabel')}
+                    value={createForm.name}
+                    onChange={(val) => setCreateForm((f) => ({ ...f, name: val }))}
+                    placeholder={t('admin.groups.enterGroupName')}
+                    isRequired
+                  />
+                  <TextInput
+                    label={t('admin.groups.form.description')}
+                    placeholder={t('admin.groups.form.descriptionPlaceholder')}
+                    value={createForm.description || ''}
+                    onChange={(val) => setCreateForm((f) => ({ ...f, description: val }))}
                   />
                   <Selector
                     label={t('admin.groups.columns.platform')}
-                    value={platformFilter}
-                    onChange={setPlatformFilter}
-                    options={[{ value: '', label: t('admin.groups.platforms.all') }, ...platformOptions]}
+                    description={t('admin.groups.platformHint')}
+                    value={createForm.platform}
+                    onChange={(val) => changeCreatePlatform(val as GroupPlatform)}
+                    options={platformOptions.filter((p) => !isSimpleMode || p.value !== 'composite')}
                   />
-                </Grid>
-                <HStack gap={2}>
-                  <Button
-                    label={t('admin.groups.createGroup')}
-                    variant="primary"
-                    icon={<Icon icon={PlusIcon} />}
-                    onClick={openCreateModal}
+                  <GroupTranslations
+                    value={createForm.i18n}
+                    onChange={(i18n) => setCreateForm((f) => ({ ...f, i18n }))}
                   />
-                  {/* Gap 44: sort order entry point */}
                   {!isSimpleMode && (
-                    <Button
-                      label={t('admin.groups.sortOrder')}
-                      variant="secondary"
-                      icon={<Icon icon={ArrowsUpDownIcon} />}
-                      onClick={() => setShowSortDialog(true)}
+                    <NumberInput
+                      label={t('admin.groups.form.rateMultiplier')}
+                      description={t('admin.groups.rateMultiplierHint')}
+                      value={createForm.rate_multiplier ?? 1.0}
+                      onChange={(val) => setCreateForm((f) => ({ ...f, rate_multiplier: val }))}
+                      min={0}
+                      step={0.1}
                     />
                   )}
-                  <Button
-                    label={t('common.refresh')}
-                    variant="secondary"
-                    icon={<Icon icon={ArrowPathIcon} />}
-                    onClick={loadGroups}
-                    isLoading={loading}
-                  />
-                </HStack>
-              </VStack>
-            </Card>
 
-            {/* Table */}
-            <Card padding={0} style={{ position: 'relative' }}>
-              {loading && rows.length === 0 ? (
-                <VStack hAlign="center" minHeight={400} paddingBlockStart={10}>
-                  <Spinner />
+                  {!isSimpleMode && (
+                    <>
+                      <GroupExtraFields
+                        key={createForm.platform || 'anthropic'}
+                        platform={createForm.platform || 'anthropic'}
+                        form={createForm}
+                        groupId={undefined}
+                        groups={groupChoices}
+                        patch={(patch) => {
+                          setCreateForm((f) => ({ ...f, ...patch, name: patch.name ?? f.name }))
+                          if (patch.subscription_type === 'subscription')
+                            createEditor.setState((s) => ({ ...s, fallback_group_id_on_invalid_request: null }))
+                        }}
+                      />
+                      {/* Gap 47: model pricing */}
+                      <GroupModelPricingSection
+                        state={createEditor.state}
+                        platform={createForm.platform || 'anthropic'}
+                        patch={(patch) => createEditor.setState((prev) => ({ ...prev, ...patch }))}
+                      />
+                      {/* Gap 47: model allowlist */}
+                      <GroupModelAllowlistSection
+                        state={createEditor.state}
+                        isLoading={createEditor.allowlistLoading}
+                        patch={(patch) => createEditor.setState((prev) => ({ ...prev, ...patch }))}
+                      />
+                      {/* Gap 47: routing */}
+                      <GroupRoutingSection
+                        state={createEditor.state}
+                        platform={createForm.platform || 'anthropic'}
+                        subscriptionType={createForm.subscription_type}
+                        fallbackGroupOptions={createFallbackOptions}
+                        invalidRequestFallbackOptions={createInvalidRequestFallbackOptions}
+                        patch={(patch) => createEditor.setState((prev) => ({ ...prev, ...patch }))}
+                      />
+                    </>
+                  )}
                 </VStack>
-              ) : rows.length === 0 ? (
-                <VStack hAlign="center" minHeight={400} paddingBlockStart={10}>
-                  <EmptyState
-                    icon={<Icon icon={MagnifyingGlassIcon} />}
-                    title={t('admin.groups.noGroupsYet')}
-                    description={t('admin.groups.createFirstGroup')}
-                  />
-                </VStack>
-              ) : (
-                <Table
-                  columns={columns}
-                  data={rows}
-                  idKey="__id"
-                  plugins={{ pinned }}
-                  density="compact"
-                  dividers="rows"
-                  hasHover
-                />
-              )}
-              <LoadingOverlay show={loading && rows.length > 0} />
-            </Card>
-          </VStack>
-
-          {/* Create Modal */}
-          {showCreateModal && (
-            <Dialog
-              isOpen={showCreateModal}
-              onOpenChange={(open) => setShowCreateModal(open)}
-              width={720}
-              maxHeight="85dvh"
-              purpose="form"
-            >
-              <Layout
-                header={
-                  <DialogHeader
-                    title={t('admin.groups.createGroup')}
-                    onOpenChange={(open) => setShowCreateModal(open)}
-                  />
-                }
-                content={
-                  <LayoutContent>
-                    <VStack gap={4} hAlign="stretch">
-                      <TextInput
-                        label={t('admin.groups.form.nameLabel')}
-                        value={createForm.name}
-                        onChange={(val) => setCreateForm(f => ({ ...f, name: val }))}
-                        placeholder={t('admin.groups.enterGroupName')}
-                        isRequired
-                      />
-                      <TextInput
-                        label={t('admin.groups.form.description')}
-                        placeholder={t('admin.groups.form.descriptionPlaceholder')}
-                        value={createForm.description || ''}
-                        onChange={(val) => setCreateForm(f => ({ ...f, description: val }))}
-                      />
-                      <Selector
-                        label={t('admin.groups.columns.platform')}
-                        description={t('admin.groups.platformHint')}
-                        value={createForm.platform}
-                        onChange={(val) => changeCreatePlatform(val as GroupPlatform)}
-                        options={platformOptions}
-                      />
-                      <NumberInput
-                        label={t('admin.groups.form.rateMultiplier')}
-                        description={t('admin.groups.rateMultiplierHint')}
-                        value={createForm.rate_multiplier ?? 1.0}
-                        onChange={(val) => setCreateForm(f => ({ ...f, rate_multiplier: val }))}
-                        min={0}
-                        step={0.1}
-                      />
-                      <CheckboxInput
-                        label={t('admin.groups.exclusive')}
-                        value={createForm.is_exclusive || false}
-                        onChange={(checked: boolean) => setCreateForm(f => ({ ...f, is_exclusive: checked }))}
-                      />
-                      {!isSimpleMode && (
-                        <>
-                          {/* Gap 47: model pricing */}
-                          <GroupModelPricingSection
-                            state={createEditor.state}
-                            platform={createForm.platform || 'anthropic'}
-                            patch={(patch) => createEditor.setState((prev) => ({ ...prev, ...patch }))}
-                          />
-                          {/* Gap 47: model allowlist */}
-                          <GroupModelAllowlistSection
-                            state={createEditor.state}
-                            isLoading={createEditor.allowlistLoading}
-                            patch={(patch) => createEditor.setState((prev) => ({ ...prev, ...patch }))}
-                          />
-                          {/* Gap 47: routing */}
-                          <GroupRoutingSection
-                            state={createEditor.state}
-                            platform={createForm.platform || 'anthropic'}
-                            subscriptionType={createForm.subscription_type}
-                            fallbackGroupOptions={createFallbackOptions}
-                            invalidRequestFallbackOptions={createInvalidRequestFallbackOptions}
-                            patch={(patch) => createEditor.setState((prev) => ({ ...prev, ...patch }))}
-                          />
-                        </>
-                      )}
-                    </VStack>
-                  </LayoutContent>
-                }
-                footer={
-                  <LayoutFooter>
-                    <HStack gap={2} hAlign="end">
-                      <Button
-                        label={t('common.cancel')}
-                        variant="secondary"
-                        onClick={() => setShowCreateModal(false)}
-                      />
-                      <Button
-                        label={t('common.create')}
-                        variant="primary"
-                        onClick={handleCreate}
-                        isLoading={submitting}
-                      />
-                    </HStack>
-                  </LayoutFooter>
-                }
-              />
-            </Dialog>
-          )}
-
-          {/* Edit Modal */}
-          {showEditModal && editingGroup && (
-            <Dialog
-              isOpen={showEditModal}
-              onOpenChange={(open) => setShowEditModal(open)}
-              width={720}
-              maxHeight="85dvh"
-              purpose="form"
-            >
-              <Layout
-                header={
-                  <DialogHeader
-                    title={t('admin.groups.editGroup')}
-                    onOpenChange={(open) => setShowEditModal(open)}
-                  />
-                }
-                content={
-                  <LayoutContent>
-                    <VStack gap={4} hAlign="stretch">
-                      <TextInput
-                        label={t('admin.groups.form.nameLabel')}
-                        value={editForm.name || ''}
-                        onChange={(val) => setEditForm(f => ({ ...f, name: val }))}
-                      />
-                      <TextInput
-                        label={t('admin.groups.form.description')}
-                        placeholder={t('admin.groups.form.descriptionPlaceholder')}
-                        value={editForm.description || ''}
-                        onChange={(val) => setEditForm(f => ({ ...f, description: val }))}
-                      />
-                      {/* The platform is fixed after creation, like the Vue form */}
-                      <Selector
-                        label={t('admin.groups.form.platform')}
-                        description={t('admin.groups.platformNotEditable')}
-                        value={editingGroup.platform}
-                        options={platformOptions}
-                        isDisabled
-                      />
-                      <NumberInput
-                        label={t('admin.groups.form.rateMultiplier')}
-                        description={t('admin.groups.rateMultiplierHint')}
-                        value={editForm.rate_multiplier ?? 1.0}
-                        onChange={(val) => setEditForm(f => ({ ...f, rate_multiplier: val }))}
-                        min={0}
-                        step={0.1}
-                      />
-                      <Selector
-                        label={t('admin.groups.form.status')}
-                        value={editForm.status || 'active'}
-                        onChange={(val) => setEditForm(f => ({ ...f, status: val as 'active' | 'inactive' }))}
-                        options={statusOptions}
-                      />
-                      {!isSimpleMode && (
-                        <>
-                          {/* Gap 47: model pricing */}
-                          <GroupModelPricingSection
-                            state={editEditor.state}
-                            platform={editingGroup.platform}
-                            patch={(patch) => editEditor.setState((prev) => ({ ...prev, ...patch }))}
-                          />
-                          {/* Gap 47: model allowlist */}
-                          <GroupModelAllowlistSection
-                            state={editEditor.state}
-                            isLoading={editEditor.allowlistLoading}
-                            patch={(patch) => editEditor.setState((prev) => ({ ...prev, ...patch }))}
-                          />
-                          {/* Gap 47: routing */}
-                          <GroupRoutingSection
-                            state={editEditor.state}
-                            platform={editingGroup.platform}
-                            subscriptionType={editForm.subscription_type || editingGroup.subscription_type}
-                            fallbackGroupOptions={editFallbackOptions}
-                            invalidRequestFallbackOptions={editInvalidRequestFallbackOptions}
-                            patch={(patch) => editEditor.setState((prev) => ({ ...prev, ...patch }))}
-                          />
-                        </>
-                      )}
-                    </VStack>
-                  </LayoutContent>
-                }
-                footer={
-                  <LayoutFooter>
-                    <HStack gap={2} hAlign="end">
-                      <Button
-                        label={t('common.cancel')}
-                        variant="secondary"
-                        onClick={() => setShowEditModal(false)}
-                      />
-                      <Button
-                        label={t('common.save')}
-                        variant="primary"
-                        onClick={handleEdit}
-                        isLoading={submitting}
-                      />
-                    </HStack>
-                  </LayoutFooter>
-                }
-              />
-            </Dialog>
-          )}
-
-          {/* Delete Dialog */}
-          {showDeleteDialog && deletingGroup && (
-            <Dialog
-              isOpen={showDeleteDialog}
-              onOpenChange={(open) => setShowDeleteDialog(open)}
-            >
-              <DialogHeader title={t('admin.groups.deleteGroup')} />
-              <VStack gap={4}>
-                <Text type="body">
-                  {t('admin.groups.deleteConfirm', { name: deletingGroup.name })}
-                </Text>
+              </LayoutContent>
+            }
+            footer={
+              <LayoutFooter>
                 <HStack gap={2} hAlign="end">
-                  <Button
-                    label={t('common.cancel')}
-                    variant="secondary"
-                    onClick={() => setShowDeleteDialog(false)}
-                  />
-                  <Button
-                    label={t('common.delete')}
-                    variant="destructive"
-                    onClick={handleDelete}
-                    isLoading={submitting}
-                  />
+                  <Button label={t('common.cancel')} variant="secondary" onClick={() => setShowCreateModal(false)} />
+                  <Button label={t('common.create')} variant="primary" onClick={handleCreate} isLoading={submitting} />
                 </HStack>
-              </VStack>
-            </Dialog>
-          )}
+              </LayoutFooter>
+            }
+          />
+        </Dialog>
+      )}
 
-          {/* Gap 44: group sort order */}
-          {showSortDialog && (
-            <GroupSortOrderDialog onClose={() => setShowSortDialog(false)} onSaved={loadGroups} />
-          )}
+      {/* Edit Modal */}
+      {showEditModal && editingGroup && (
+        <Dialog
+          isOpen={showEditModal}
+          onOpenChange={(open) => setShowEditModal(open)}
+          width={720}
+          maxHeight="85dvh"
+          purpose="form"
+        >
+          <Layout
+            header={
+              <DialogHeader title={t('admin.groups.editGroup')} onOpenChange={(open) => setShowEditModal(open)} />
+            }
+            content={
+              <LayoutContent>
+                <VStack gap={4} hAlign="stretch">
+                  <TextInput
+                    label={t('admin.groups.form.nameLabel')}
+                    value={editForm.name || ''}
+                    onChange={(val) => setEditForm((f) => ({ ...f, name: val }))}
+                  />
+                  <TextInput
+                    label={t('admin.groups.form.description')}
+                    placeholder={t('admin.groups.form.descriptionPlaceholder')}
+                    value={editForm.description || ''}
+                    onChange={(val) => setEditForm((f) => ({ ...f, description: val }))}
+                  />
+                  {/* The platform is fixed after creation, like the Vue form */}
+                  <Selector
+                    label={t('admin.groups.form.platform')}
+                    description={t('admin.groups.platformNotEditable')}
+                    value={editingGroup.platform}
+                    options={platformOptions.filter((p) => !isSimpleMode || p.value !== 'composite')}
+                    isDisabled
+                  />
+                  <GroupTranslations
+                    value={editForm.i18n ?? editingGroup.i18n}
+                    onChange={(i18n) => setEditForm((f) => ({ ...f, i18n }))}
+                  />
+                  {!isSimpleMode && (
+                    <NumberInput
+                      label={t('admin.groups.form.rateMultiplier')}
+                      description={t('admin.groups.rateMultiplierHint')}
+                      value={editForm.rate_multiplier ?? 1.0}
+                      onChange={(val) => setEditForm((f) => ({ ...f, rate_multiplier: val }))}
+                      min={0}
+                      step={0.1}
+                    />
+                  )}
 
-          {/* Gap 45: composite model routes */}
-          {compositeRoutesGroup && (
-            <CompositeRoutesDialog
-              group={compositeRoutesGroup}
-              onClose={() => setCompositeRoutesGroup(null)}
-            />
-          )}
+                  <Selector
+                    label={t('admin.groups.form.status')}
+                    isDisabled={isSimpleMode}
+                    value={editForm.status || 'active'}
+                    onChange={(val) => setEditForm((f) => ({ ...f, status: val as 'active' | 'inactive' }))}
+                    options={statusOptions}
+                  />
+                  {!isSimpleMode && (
+                    <>
+                      <GroupExtraFields
+                        key={editingGroup.platform}
+                        platform={editingGroup.platform}
+                        form={{ ...editingGroup, ...editForm }}
+                        groupId={editingGroup.id}
+                        groups={groupChoices}
+                        patch={(patch) => setEditForm((f) => ({ ...f, ...patch }))}
+                      />
+                      {/* Gap 47: model pricing */}
+                      <GroupModelPricingSection
+                        state={editEditor.state}
+                        platform={editingGroup.platform}
+                        patch={(patch) => editEditor.setState((prev) => ({ ...prev, ...patch }))}
+                      />
+                      {/* Gap 47: model allowlist */}
+                      <GroupModelAllowlistSection
+                        state={editEditor.state}
+                        isLoading={editEditor.allowlistLoading}
+                        patch={(patch) => editEditor.setState((prev) => ({ ...prev, ...patch }))}
+                      />
+                      {/* Gap 47: routing */}
+                      <GroupRoutingSection
+                        state={editEditor.state}
+                        platform={editingGroup.platform}
+                        subscriptionType={editForm.subscription_type || editingGroup.subscription_type}
+                        fallbackGroupOptions={editFallbackOptions}
+                        invalidRequestFallbackOptions={editInvalidRequestFallbackOptions}
+                        patch={(patch) => editEditor.setState((prev) => ({ ...prev, ...patch }))}
+                      />
+                    </>
+                  )}
+                </VStack>
+              </LayoutContent>
+            }
+            footer={
+              <LayoutFooter>
+                <HStack gap={2} hAlign="end">
+                  <Button label={t('common.cancel')} variant="secondary" onClick={() => setShowEditModal(false)} />
+                  <Button label={t('common.save')} variant="primary" onClick={handleEdit} isLoading={submitting} />
+                </HStack>
+              </LayoutFooter>
+            }
+          />
+        </Dialog>
+      )}
 
-          {/* Gap 46: per-user rate multipliers */}
-          {rateMultipliersGroup && (
-            <GroupRateMultipliersDialog
-              group={rateMultipliersGroup}
-              onClose={() => setRateMultipliersGroup(null)}
-              onSaved={loadGroups}
-            />
-          )}
+      {/* Delete Dialog */}
+      {showDeleteDialog && deletingGroup && (
+        <Dialog isOpen={showDeleteDialog} onOpenChange={(open) => setShowDeleteDialog(open)}>
+          <DialogHeader title={t('admin.groups.deleteGroup')} />
+          <VStack gap={4}>
+            <Text type="body">
+              {t(
+                deletingGroup.subscription_type === 'subscription'
+                  ? 'admin.groups.deleteConfirmSubscription'
+                  : 'admin.groups.deleteConfirm',
+                { name: deletingGroup.name },
+              )}
+            </Text>
+            <HStack gap={2} hAlign="end">
+              <Button label={t('common.cancel')} variant="secondary" onClick={() => setShowDeleteDialog(false)} />
+              <Button label={t('common.delete')} variant="destructive" onClick={handleDelete} isLoading={submitting} />
+            </HStack>
+          </VStack>
+        </Dialog>
+      )}
 
-          {/* Gap 46: per-user RPM overrides */}
-          {rpmOverridesGroup && (
-            <GroupRPMOverridesDialog
-              group={rpmOverridesGroup}
-              onClose={() => setRpmOverridesGroup(null)}
-              onSaved={loadGroups}
-            />
-          )}
+      {/* Gap 44: group sort order */}
+      {showSortDialog && <GroupSortOrderDialog onClose={() => setShowSortDialog(false)} onSaved={loadGroups} />}
+
+      {/* Gap 45: composite model routes */}
+      {compositeRoutesGroup && (
+        <CompositeRoutesDialog group={compositeRoutesGroup} onClose={() => setCompositeRoutesGroup(null)} />
+      )}
+
+      {/* Gap 46: per-user rate multipliers */}
+      {rateMultipliersGroup && (
+        <GroupRateMultipliersDialog
+          group={rateMultipliersGroup}
+          onClose={() => setRateMultipliersGroup(null)}
+          onSaved={loadGroups}
+        />
+      )}
+
+      {/* Gap 46: per-user RPM overrides */}
+      {rpmOverridesGroup && (
+        <GroupRPMOverridesDialog
+          group={rpmOverridesGroup}
+          onClose={() => setRpmOverridesGroup(null)}
+          onSaved={loadGroups}
+        />
+      )}
     </Page>
   )
 }

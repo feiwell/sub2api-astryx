@@ -8,13 +8,26 @@ import { setLocale, t } from '~/i18n'
 import { useAuthStore } from '~/stores/auth'
 import { AdminGroupsPage } from './AdminGroupsPage'
 
-const api = vi.hoisted(() => ({ list: vi.fn(), duplicate: vi.fn(), delete: vi.fn() }))
+const api = vi.hoisted(() => ({
+  list: vi.fn(),
+  duplicate: vi.fn(),
+  delete: vi.fn(),
+  getById: vi.fn(),
+  getAllIncludingInactive: vi.fn(),
+  getCapacitySummary: vi.fn(),
+  getUsageSummary: vi.fn(),
+  getModelAllowlistCandidates: vi.fn(),
+  create: vi.fn(),
+  update: vi.fn(),
+}))
 vi.mock('~/lib/api/admin', () => ({ adminAPI: { groups: api } }))
 
 function renderGroups() {
   return render(
     <Theme theme={neutralTheme} mode="light">
-      <LayerProvider><AdminGroupsPage /></LayerProvider>
+      <LayerProvider>
+        <AdminGroupsPage />
+      </LayerProvider>
     </Theme>,
   )
 }
@@ -22,10 +35,17 @@ function renderGroups() {
 beforeAll(() => setLocale('en'))
 beforeEach(() => {
   useAuthStore.setState({ runMode: 'standard' })
-  api.list.mockResolvedValue({ items: [
-    { id: 41, name: 'Atlas', platform: 'openai', status: 'active', rate_multiplier: 1 },
-    { id: 42, name: 'Relay', platform: 'composite', status: 'active', rate_multiplier: 1 },
-  ] })
+  api.list.mockResolvedValue({
+    items: [
+      { id: 41, name: 'Atlas', platform: 'openai', status: 'active', rate_multiplier: 1 },
+      { id: 42, name: 'Relay', platform: 'composite', status: 'active', rate_multiplier: 1 },
+    ],
+  })
+  api.getAllIncludingInactive.mockResolvedValue([])
+  api.getCapacitySummary.mockResolvedValue([])
+  api.getUsageSummary.mockResolvedValue([])
+  api.getModelAllowlistCandidates.mockResolvedValue([])
+  api.update.mockResolvedValue({})
   api.duplicate.mockResolvedValue({ name: 'Relay copy' })
 })
 
@@ -64,4 +84,68 @@ describe('group row actions', () => {
     expect(screen.queryByRole('dialog')).toBeNull()
     expect(api.delete).not.toHaveBeenCalled()
   })
+})
+
+it('fetches the next server page and resets to the first page on search', async () => {
+  const user = userEvent.setup()
+  api.list.mockImplementation(async (page: number) => ({
+    total: 34,
+    items: [{ id: page, name: `Page ${page} group`, platform: 'openai', rate_multiplier: 1, status: 'active' }],
+  }))
+  renderGroups()
+  await user.click(await screen.findByRole('button', { name: /next page/i }))
+  expect(await screen.findByText('Page 2 group')).toBeVisible()
+  await user.type(screen.getByRole('textbox', { name: t('common.search') }), 'y')
+  await waitFor(() => expect(api.list).toHaveBeenLastCalledWith(1, 20, expect.objectContaining({ search: 'y' })))
+})
+
+it('edits a full OpenAI group without clearing its manifest, model pricing or stored media prices', async () => {
+  const user = userEvent.setup()
+  api.getById.mockResolvedValue({
+    id: 41,
+    name: 'Atlas',
+    platform: 'openai',
+    rate_multiplier: 1,
+    status: 'active',
+    subscription_type: 'standard',
+    force_openai_ultrafast: false,
+    codex_models_manifest_config: { enabled: false, account_ids: [], fallback_to_scheduler: true },
+    image_price_1k: 0.2,
+  })
+  renderGroups()
+  const row = await screen.findByRole('row', { name: /Atlas/ })
+  await user.click(within(row).getByRole('button', { name: t('common.edit') }))
+  const dialog = await screen.findByRole('dialog')
+  await user.click(within(dialog).getByRole('checkbox', { name: t('admin.groups.openaiFast.forceUltrafast') }))
+  await user.click(within(dialog).getByRole('button', { name: t('common.save') }))
+  await waitFor(() =>
+    expect(api.update).toHaveBeenCalledWith(41, expect.objectContaining({ force_openai_ultrafast: true })),
+  )
+  for (const k of ['model_pricing', 'image_price_1k', 'codex_models_manifest_config', 'model_routing'])
+    expect(api.update.mock.calls[0][1]).not.toHaveProperty(k)
+})
+
+it('creates a subscription group with a daily quota and sends the exclusive flag', async () => {
+  const user = userEvent.setup()
+  api.create.mockResolvedValue({})
+  renderGroups()
+  await user.click(await screen.findByRole('button', { name: t('admin.groups.createGroup') }))
+  const dialog = within(await screen.findByRole('dialog'))
+  await user.type(dialog.getByRole('textbox', { name: /Group Name/ }), 'Subscription pool')
+  await user.click(dialog.getByRole('combobox', { name: /Billing Type/ }))
+  await user.click(await screen.findByRole('option', { name: t('admin.groups.subscription.subscription') }))
+  const limit = dialog.getByLabelText(t('admin.groups.subscription.dailyLimit'))
+  await user.type(limit, '25')
+  await user.tab()
+  await user.click(dialog.getByRole('button', { name: t('common.create') }))
+  await waitFor(() =>
+    expect(api.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        name: 'Subscription pool',
+        subscription_type: 'subscription',
+        is_exclusive: true,
+        daily_limit_usd: 25,
+      }),
+    ),
+  )
 })

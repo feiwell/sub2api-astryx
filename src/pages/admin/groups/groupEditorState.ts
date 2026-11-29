@@ -223,6 +223,10 @@ export const groupEditorStateFromGroup = (
 /** Create dialog platform switch: same resets as the Vue createForm.platform watcher. */
 export const groupEditorStateForPlatform = (state: GroupEditorState, platform: string): GroupEditorState => ({
   ...state,
+  claude_code_only: platform === 'anthropic' && state.claude_code_only,
+  fallback_group_id: platform === 'anthropic' ? state.fallback_group_id : null,
+  model_routing_enabled: platform === 'anthropic' && state.model_routing_enabled,
+  model_routing_rules: platform === 'anthropic' ? state.model_routing_rules : [],
   fallback_group_id_on_invalid_request: INVALID_REQUEST_FALLBACK_PLATFORMS.includes(platform)
     ? state.fallback_group_id_on_invalid_request
     : null,
