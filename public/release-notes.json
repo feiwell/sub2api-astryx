@@ -4,6 +4,23 @@
     {
       "date": "2026-11-29",
       "title": {
+        "zh": "补全渠道管理与用量展示",
+        "en": "Channel pricing and usage visibility"
+      },
+      "changes": {
+        "zh": [
+          "OpenAI 渠道支持设置和清除 Ultra Fast 倍率；仅修改渠道名称时会保留已有倍率。",
+          "新增「向用户显示实际模型」开关。开启后，用量记录可显示与请求模型不同的实际响应模型，不展示中间映射链。"
+        ],
+        "en": [
+          "Set or clear the Ultra Fast multiplier for OpenAI channels. Renaming a channel preserves its existing multiplier.",
+          "Choose whether users see the actual response model in usage records when it differs from the requested model, without exposing intermediate mappings."
+        ]
+      }
+    },
+    {
+      "date": "2026-11-29",
+      "title": {
         "zh": "补全分组管理",
         "en": "Group management updates"
       },

@@ -47,9 +47,16 @@ export function usageLogColumns<R extends UsageLogRow = UsageLogRow>(t: Translat
       sortable: true,
       width: proportional(1.4, { minWidth: 150 }),
       renderCell: (row) => (
-        <Text type="supporting" color="primary" weight="medium" wordBreak="break-all">
-          {row.model}
-        </Text>
+        <VStack gap={0.5}>
+          <Text type="supporting" color="primary" weight="medium" wordBreak="break-all">
+            {row.model}
+          </Text>
+          {row.response_model && row.response_model !== row.model && (
+            <Text type="supporting" color="secondary" wordBreak="break-all">
+              {`${t('usage.responseModel')}: ${row.response_model}`}
+            </Text>
+          )}
+        </VStack>
       ),
     },
     {

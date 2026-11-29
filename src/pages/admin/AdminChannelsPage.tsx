@@ -125,6 +125,7 @@ interface ChannelForm {
   name: string
   description: string
   status: 'active' | 'disabled'
+  expose_response_model: boolean
   restrict_models: boolean
   billing_model_source: string
   platforms: PlatformSection[]
@@ -146,6 +147,7 @@ const EMPTY_FORM: ChannelForm = {
   name: '',
   description: '',
   status: 'active',
+  expose_response_model: false,
   restrict_models: false,
   billing_model_source: 'channel_mapped',
   platforms: [],
@@ -170,7 +172,7 @@ const createPricingEntry = (models: string[] = [], withTiers = true): KeyedPrici
   cache_write_1h_price: null,
   cache_write_12h_price: null,
   cache_read_price: null,
-  ...(withTiers ? { fast_multiplier: null, flex_multiplier: null } : {}),
+  ...(withTiers ? { fast_multiplier: null, flex_multiplier: null, ultrafast_multiplier: null } : {}),
   reasoning_effort_multipliers: null,
   image_input_price: null,
   image_output_price: null,
@@ -744,7 +746,7 @@ function PricingEntryCard({
                 </Grid>
 
                 {enableTierMultipliers && (
-                  <Grid columns={{ minWidth: 160, max: 2 }} gap={2}>
+                  <Grid columns={{ minWidth: 160, max: 3 }} gap={2}>
                     <PriceInput
                       label={t('admin.channels.form.fastMultiplier')}
                       value={entry.fast_multiplier}
@@ -759,6 +761,15 @@ function PricingEntryCard({
                       min={0.000001}
                       placeholder={t('admin.channels.form.multiplierPlaceholder')}
                     />
+                    {platform === 'openai' && (
+                      <PriceInput
+                        label={t('admin.channels.form.ultrafastMultiplier')}
+                        value={entry.ultrafast_multiplier}
+                        onChange={priceField('ultrafast_multiplier')}
+                        min={0.000001}
+                        placeholder={t('admin.channels.form.multiplierPlaceholder')}
+                      />
+                    )}
                   </Grid>
                 )}
 
@@ -821,7 +832,7 @@ function PricingEntryCard({
                 {REASONING_EFFORT_LEVELS.map((effort) => (
                   <NumberInput
                     key={effort}
-                    label={effort}
+                    label={t('admin.channels.form.reasoningEffortMultiplierLabel', { effort })}
                     size="sm"
                     value={toNullableNumber(entry.reasoning_effort_multipliers?.[effort])}
                     onChange={(next) => updateReasoningMultiplier(effort, next ?? null)}
@@ -1100,6 +1111,7 @@ export function AdminChannelsPage() {
               cache_read_price: perTokenToMTok(p.cache_read_price),
               fast_multiplier: p.fast_multiplier,
               flex_multiplier: p.flex_multiplier,
+              ultrafast_multiplier: p.ultrafast_multiplier,
               reasoning_effort_multipliers: p.reasoning_effort_multipliers ? { ...p.reasoning_effort_multipliers } : null,
               image_input_price: perTokenToMTok(p.image_input_price),
               image_output_price: perTokenToMTok(p.image_output_price),
@@ -1170,6 +1182,7 @@ export function AdminChannelsPage() {
       ? {
           fast_multiplier: !isBlank(entry.fast_multiplier) ? Number(entry.fast_multiplier) : null,
           flex_multiplier: !isBlank(entry.flex_multiplier) ? Number(entry.flex_multiplier) : null,
+          ultrafast_multiplier: !isBlank(entry.ultrafast_multiplier) ? Number(entry.ultrafast_multiplier) : null,
         }
       : {}),
     reasoning_effort_multipliers: formReasoningEffortMultipliersToAPI(entry.reasoning_effort_multipliers),
@@ -1185,7 +1198,7 @@ export function AdminChannelsPage() {
     const model_pricing: ChannelModelPricing[] = []
     const model_mapping: Record<string, Record<string, string>> = {}
     // Keep features_config fields the form does not manage
-    const featuresConfig: Record<string, unknown> = editingChannel?.features_config ? { ...editingChannel.features_config } : {}
+    const featuresConfig: Record<string, unknown> = { ...editingChannel?.features_config, expose_response_model: form.expose_response_model }
 
     for (const section of form.platforms) {
       if (!section.enabled) continue
@@ -1332,6 +1345,7 @@ export function AdminChannelsPage() {
         name: channel.name,
         description: channel.description || '',
         status: channel.status,
+        expose_response_model: channel.features_config?.expose_response_model === true,
         restrict_models: channel.restrict_models || false,
         billing_model_source: channel.billing_model_source || 'channel_mapped',
         platforms: apiToForm(channel, groups),
@@ -1412,7 +1426,7 @@ export function AdminChannelsPage() {
     }
     for (const section of enabled) {
       for (const entry of section.model_pricing) {
-        if (!isValidPositiveMultiplier(entry.fast_multiplier) || !isValidPositiveMultiplier(entry.flex_multiplier)) {
+        if (!isValidPositiveMultiplier(entry.fast_multiplier) || !isValidPositiveMultiplier(entry.flex_multiplier) || !isValidPositiveMultiplier(entry.ultrafast_multiplier)) {
           return fail(`${entryLabel(section, entry)}: ${t('admin.channels.form.multiplierPositive')}`, section.platform)
         }
         if (entry.intervals && entry.intervals.length > 0) {
@@ -1671,6 +1685,12 @@ export function AdminChannelsPage() {
         description={t('admin.channels.form.restrictModelsHint')}
         value={form.restrict_models}
         onChange={(restrict_models) => setForm((prev) => ({ ...prev, restrict_models }))}
+      />
+      <Switch
+        label={t('admin.channels.form.exposeResponseModel')}
+        description={t('admin.channels.form.exposeResponseModelHint')}
+        value={form.expose_response_model}
+        onChange={(expose_response_model) => setForm((prev) => ({ ...prev, expose_response_model }))}
       />
       <Selector
         label={t('admin.channels.form.billingModelSource')}
