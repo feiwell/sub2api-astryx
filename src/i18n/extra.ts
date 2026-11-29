@@ -597,6 +597,11 @@ API 调用规范：
       },
       channelMonitor: {
         filterByProvider: '按供应商筛选',
+        form: {
+          openAIQuotaAccountHint: 'OpenAI 配额监控需要 OAuth 账号。请在账号管理中添加或选择已有的 OAuth 账号；如果只有 API Key，请改用「探活」。',
+          openAIQuotaAccountEmpty: '没有可选的 OpenAI OAuth 账号。',
+          unsupportedQuotaAccount: '此账号不支持查询上游配额。请选择支持配额查询的账号。',
+        },
         columns: {
           status: '状态',
         },
@@ -1428,6 +1433,11 @@ Rules:
       },
       channelMonitor: {
         filterByProvider: 'Filter by provider',
+        form: {
+          openAIQuotaAccountHint: 'OpenAI quota monitoring requires an OAuth account. Select one or add one in Accounts. If you only have an API key, switch to Probe.',
+          openAIQuotaAccountEmpty: 'No OpenAI OAuth accounts are available.',
+          unsupportedQuotaAccount: 'This account cannot report upstream quota. Select an account that supports quota queries.',
+        },
         columns: {
           status: 'Status',
         },

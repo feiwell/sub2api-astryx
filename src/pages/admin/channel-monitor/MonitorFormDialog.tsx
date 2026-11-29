@@ -122,7 +122,11 @@ export function MonitorFormDialog({
       if (monitor) await adminAPI.channelMonitor.update(monitor.id, updateMonitorRequest(form))
       else await adminAPI.channelMonitor.create(createMonitorRequest(form))
     } catch (error) {
-      toast.error(extractApiErrorMessage(error, t('common.error')))
+      toast.error(extractApiErrorMessage(error, t('common.error'), {
+        CHANNEL_MONITOR_ACCOUNT_NOT_SUPPORTABLE: t(form.provider === 'openai'
+          ? 'admin.channelMonitor.form.openAIQuotaAccountHint'
+          : 'admin.channelMonitor.form.unsupportedQuotaAccount'),
+      }))
       setSaving(false)
       return
     }

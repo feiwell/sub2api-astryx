@@ -2,6 +2,21 @@
   "schema_version": 1,
   "releases": [
     {
+      "date": "2026-11-29",
+      "title": {
+        "zh": "修复 OpenAI 渠道监控的配额账号选择",
+        "en": "Fix OpenAI quota account selection"
+      },
+      "changes": {
+        "zh": [
+          "「配额」和「探活 + 配额」现在只列出可查询 OpenAI 配额的 OAuth 账号；仅持有 API Key 时，表单会提示改用「探活」。"
+        ],
+        "en": [
+          "Quota and Probe + Quota now only offer OpenAI OAuth accounts. The form explains how to use Probe instead when only an API key is available."
+        ]
+      }
+    },
+    {
       "date": "2026-11-28",
       "title": {
         "zh": "账号管理补齐、上游模型同步与更新预览",

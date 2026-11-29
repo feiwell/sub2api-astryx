@@ -9,6 +9,11 @@ type Item = SearchableItem
 // As many accounts as one search offers; typing more of a name narrows it further.
 const ACCOUNTS_OFFERED = 50
 
+// OpenAI API-key accounts can be probed, but have no upstream quota endpoint.
+function canLink(provider: Provider, account: { platform: string; type: string }) {
+  return account.platform === provider && (provider !== 'openai' || account.type === 'oauth')
+}
+
 const itemOf = (account: { id: number; name: string }): Item => ({
   id: String(account.id),
   label: `${account.name} (#${account.id})`,
@@ -37,7 +42,7 @@ export function MonitorAccountField({
   const [picked, setPicked] = useState<Item | null>(null)
   // The account the monitor was saved with is gone, or is of another provider now.
   const [isMissing, setMissing] = useState(false)
-  // The provider has no account at all: a search for any account found none. The list does not open to say
+  // The provider has no eligible account: a search for any account found none. The list does not open to say
   // so, so the field does.
   const [hasNone, setHasNone] = useState(false)
   const [query, setQuery] = useState('')
@@ -51,9 +56,13 @@ export function MonitorAccountField({
         const answer = await adminAPI.accounts.list(
           1,
           ACCOUNTS_OFFERED,
-          search ? { platform: provider, search } : { platform: provider },
+          {
+            platform: provider,
+            ...(provider === 'openai' ? { type: 'oauth' } : {}),
+            ...(search ? { search } : {}),
+          },
         )
-        const items = (answer.items || []).map(itemOf)
+        const items = (answer.items || []).filter((account) => canLink(provider, account)).map(itemOf)
         if (!search) setHasNone(items.length === 0)
         return items
       } catch (error) {
@@ -76,7 +85,7 @@ export function MonitorAccountField({
     }
     adminAPI.accounts.getById(accountId).then((account) => {
       if (!isCurrent) return
-      if (String(account.platform) === provider) setPicked(itemOf(account))
+      if (canLink(provider, account)) setPicked(itemOf(account))
       else giveUp()
     }, giveUp)
     return () => {
@@ -91,11 +100,15 @@ export function MonitorAccountField({
     return { id: String(accountId), label: `#${accountId}` }
   }, [accountId, picked])
 
+  const openAIAccountHint = t('admin.channelMonitor.form.openAIQuotaAccountHint')
+  const emptyMessage = t(provider === 'openai'
+    ? 'admin.channelMonitor.form.openAIQuotaAccountEmpty'
+    : 'admin.channelMonitor.form.linkedAccountEmpty')
   const status = (() => {
     if (accountId === null) {
       // Why no account is picked is a warning until saving is tried; from then on it is what stops the save.
       const type = showProblem ? ('error' as const) : ('warning' as const)
-      if (hasNone) return { type, message: t('admin.channelMonitor.form.linkedAccountEmpty') }
+      if (hasNone) return { type, message: emptyMessage }
       if (isMissing) return { type, message: t('admin.channelMonitor.form.linkedAccountMissing') }
       if (showProblem) return { type, message: t('admin.channelMonitor.linkedAccountRequired') }
     }
@@ -108,7 +121,7 @@ export function MonitorAccountField({
   return (
     <Typeahead<Item>
       label={t('admin.channelMonitor.form.linkedAccount')}
-      description={t('admin.channelMonitor.form.linkedAccountHint')}
+      description={provider === 'openai' ? openAIAccountHint : t('admin.channelMonitor.form.linkedAccountHint')}
       isRequired
       width="100%"
       placeholder={t('admin.channelMonitor.form.linkedAccountPlaceholder')}
@@ -123,10 +136,7 @@ export function MonitorAccountField({
       minQueryLength={0}
       debounceMs={300}
       onChangeQuery={setQuery}
-      // Nothing found before anything is typed means the provider has no account at all.
-      emptySearchText={
-        query.trim() ? t('common.noOptionsFound') : t('admin.channelMonitor.form.linkedAccountEmpty')
-      }
+      emptySearchText={query.trim() ? t('common.noOptionsFound') : emptyMessage}
       renderItem={(item) => <TypeaheadItem item={item} />}
       status={status}
       isDisabled={isDisabled}
