@@ -4,7 +4,8 @@
  * with the Vue frontend and the axios interceptor in api/client.ts.
  */
 import { create } from 'zustand'
-import { authAPI, isTotp2FARequired, passkeyAPI, type LoginResponse } from '@/api'
+import { authAPI, isTotp2FARequired, type LoginResponse } from '@/api/auth'
+import { passkeyAPI } from '@/api/passkey'
 import type { User, LoginRequest, RegisterRequest, AuthResponse, ActionCaptchaRequestProof } from '@/types'
 import { pollWhileVisible } from '~/lib/visiblePolling'
 

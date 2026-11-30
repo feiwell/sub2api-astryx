@@ -9,10 +9,11 @@ import {
 import { createBrowserRouter, Navigate } from 'react-router'
 import { Center } from '@astryxdesign/core/Center'
 import { Spinner } from '@astryxdesign/core/Spinner'
-import { AppLayout } from '~/layouts/AppLayout'
+import { loadHomePage } from './loadHomePage'
 import { RouteGuard, type RouteMeta } from '~/router/RouteGuard'
 import { registerPageCode } from '~/router/pageCode'
-import { AdminComplianceGate } from '~/components/admin/AdminComplianceGate'
+
+const ConsoleShell = reactLazy(() => import('~/layouts/ConsoleShell'))
 
 const pageLoads = new WeakMap<object, () => Promise<unknown>>()
 
@@ -63,7 +64,7 @@ const CustomPagePage = lazy(() => import('~/pages/user/CustomPagePage').then((m)
 const BatchImagePage = lazy(() => import('~/pages/user/BatchImagePage').then((m) => ({ default: m.BatchImagePage })))
 
 // Public pages
-const HomePage = lazy(() => import('~/pages/public/HomePage').then((m) => ({ default: m.HomePage })))
+const HomePage = lazy(loadHomePage)
 const ModelPlazaPage = lazy(() => import('~/pages/public/ModelPlazaPage').then((m) => ({ default: m.ModelPlazaPage })))
 const KeyUsagePage = lazy(() => import('~/pages/public/KeyUsagePage').then((m) => ({ default: m.KeyUsagePage })))
 const NotFoundPage = lazy(() => import('~/pages/public/NotFoundPage').then((m) => ({ default: m.NotFoundPage })))
@@ -218,11 +219,7 @@ export const router = createBrowserRouter([
 
   // User console and admin routes (requires auth)
   {
-    element: (
-      <RouteGuard meta={{}}>
-        <AdminComplianceGate><AppLayout /></AdminComplianceGate>
-      </RouteGuard>
-    ),
+    element: guarded({}, <ConsoleShell />),
     children: [...userRoutes, ...adminRoutes].map(shellRoute),
   },
 

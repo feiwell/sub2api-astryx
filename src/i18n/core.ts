@@ -87,11 +87,15 @@ function deepMerge(base: Messages, override: Messages): Messages {
   return out
 }
 
-export async function loadLocaleMessages(locale: LocaleCode): Promise<void> {
-  if (catalogs[locale]) return
-  const mod = await loaders[locale]()
-  catalogs[locale] = deepMerge(mod.default, extraMessages[locale] as Messages)
-  emit()
+const pending: Partial<Record<LocaleCode, Promise<void>>> = {}
+
+export function loadLocaleMessages(locale: LocaleCode): Promise<void> {
+  if (catalogs[locale]) return Promise.resolve()
+  // warm.ts and bootstrap may arrive together. Merge and notify just once.
+  return pending[locale] ??= loaders[locale]().then((mod) => {
+    catalogs[locale] = deepMerge(mod.default, extraMessages[locale] as Messages)
+    emit()
+  }).finally(() => { delete pending[locale] })
 }
 
 export async function initI18n(): Promise<void> {

@@ -2,6 +2,21 @@
   "schema_version": 1,
   "releases": [
     {
+      "date": "2026-11-30",
+      "title": {
+        "zh": "加快首页首次打开",
+        "en": "Faster first visit to the home page"
+      },
+      "changes": {
+        "zh": [
+          "公开首页不再提前加载控制台侧栏和管理组件。首页内容与当前语言的翻译并行加载，缩短首次打开时的等待。"
+        ],
+        "en": [
+          "The public home page no longer loads console navigation and admin components up front. Home page code and translations now load in parallel to shorten the wait on a first visit."
+        ]
+      }
+    },
+    {
       "date": "2026-11-29",
       "title": {
         "zh": "补全渠道管理与用量展示",
