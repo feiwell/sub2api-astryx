@@ -5,6 +5,7 @@ import { selectIsAdmin, useAuthStore } from '~/stores/auth'
 import { fromAppPath } from '@/utils/appPath'
 import { loadHomePage } from '~/router/loadHomePage'
 import { App } from '~/App'
+import { handleChunkLoadError } from '~/lib/chunkReload'
 import './styles.css'
 
 async function bootstrap() {
@@ -27,4 +28,5 @@ async function bootstrap() {
   createRoot(document.getElementById('root')!).render(<App />)
 }
 
+window.addEventListener('vite:preloadError', (event) => handleChunkLoadError(event))
 void bootstrap()
