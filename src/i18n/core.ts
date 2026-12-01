@@ -17,7 +17,7 @@ type Params = Record<string, unknown> | unknown[]
 const LOCALE_KEY = 'sub2api_locale'
 const DEFAULT_LOCALE: LocaleCode = 'en'
 
-const loaders: Record<LocaleCode, () => Promise<{ default: Messages; extra: unknown }>> = {
+const loaders: Record<LocaleCode, () => Promise<{ default: Messages; extra: unknown; astryx?: Record<string, string> }>> = {
   en: () => import('./catalogs/en'),
   zh: () => import('./catalogs/zh'),
 }
@@ -54,7 +54,12 @@ function detectLocale(): LocaleCode {
 let currentLocale: LocaleCode = detectLocale()
 /** Merged view of every loaded part, per locale. */
 const catalogs: Partial<Record<LocaleCode, Messages>> = {}
-const parts: Partial<Record<LocaleCode, { base: Messages; extra: Messages; namespaces: Partial<Record<Namespace, Messages>> }>> = {}
+const parts: Partial<Record<LocaleCode, {
+  base: Messages
+  extra: Messages
+  astryx?: Record<string, string>
+  namespaces: Partial<Record<Namespace, Messages>>
+}>> = {}
 /** Namespaces asked for so far; every locale loaded afterwards brings them along. */
 const wanted = new Set<Namespace>()
 let fallbackRequested = false
@@ -122,7 +127,7 @@ export function loadLocaleMessages(locale: LocaleCode): Promise<void> {
       parts[locale] ? null : loaders[locale](),
       Promise.all(missing.map((ns) => namespaceLoaders[ns][locale]())),
     ]).then(([base, spaces]) => {
-      const part = (parts[locale] ??= { base: base!.default, extra: base!.extra as Messages, namespaces: {} })
+      const part = (parts[locale] ??= { base: base!.default, extra: base!.extra as Messages, astryx: base!.astryx, namespaces: {} })
       missing.forEach((ns, i) => { part.namespaces[ns] = spaces[i].default })
       rebuild(locale)
       emit()
@@ -141,6 +146,11 @@ export function loadNamespace(ns: Namespace): Promise<void> {
   const locales: LocaleCode[] = [currentLocale]
   if (currentLocale !== DEFAULT_LOCALE && parts[DEFAULT_LOCALE]) locales.push(DEFAULT_LOCALE)
   return Promise.all(locales.map(loadLocaleMessages)).then(() => undefined)
+}
+
+/** Astryx component strings shipped with the locale's catalog, if Astryx does not bundle them. */
+export function getComponentMessages(locale: LocaleCode): Record<string, string> | undefined {
+  return parts[locale]?.astryx
 }
 
 export function isNamespaceLoaded(ns: Namespace): boolean {

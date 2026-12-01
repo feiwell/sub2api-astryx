@@ -16,6 +16,8 @@ import resources from '@/i18n/locales/zh/admin/resources'
 import misc from '@/i18n/locales/zh/misc'
 
 export { extraMessages as extra } from '../extra.zh'
+// Astryx's own component strings; en ships inside Astryx.
+export { default as astryx } from '@astryxdesign/core/locales/zh-CN.generated.js'
 
 export default {
   adminAccessKeys,
