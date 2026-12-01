@@ -5,10 +5,9 @@ import { Center } from '@astryxdesign/core/Center'
 import { Spinner } from '@astryxdesign/core/Spinner'
 import { Button } from '@astryxdesign/core/Button'
 import { TextInput } from '@astryxdesign/core/TextInput'
+import { Markdown } from '@astryxdesign/core/Markdown'
 import type { ModelPlazaResponse, ModelPlazaGroup } from '@/api/modelPlaza'
 import { useAuthStore } from '~/stores/auth'
-import { marked } from 'marked'
-import DOMPurify from 'dompurify'
 
 interface ModelPlazaContentProps {
   response: ModelPlazaResponse | null
@@ -31,11 +30,7 @@ export function ModelPlazaContent({ response, loading, error, embedded }: ModelP
 
   const searchActive = searchQuery.trim() !== ''
 
-  const descriptionHtml = useMemo(() => {
-    const md = response?.description?.trim()
-    if (!md) return ''
-    return DOMPurify.sanitize(marked.parse(md) as string)
-  }, [response?.description])
+  const description = response?.description?.trim() ?? ''
 
   function effectiveRate(g: ModelPlazaGroup): number {
     return g.user_rate_multiplier ?? g.rate_multiplier
@@ -113,11 +108,10 @@ export function ModelPlazaContent({ response, loading, error, embedded }: ModelP
         </VStack>
       )}
 
-      {descriptionHtml && (
-        <div
-          className="plaza-description rounded-2xl border border-gray-100 bg-white px-5 py-4 text-sm shadow-sm dark:border-dark-700/50 dark:bg-dark-800/50"
-          dangerouslySetInnerHTML={{ __html: descriptionHtml }}
-        />
+      {description && (
+        <div className="plaza-description rounded-2xl border border-gray-100 bg-white px-5 py-4 text-sm shadow-sm dark:border-dark-700/50 dark:bg-dark-800/50">
+          <Markdown density="compact" autolink="gfm">{description}</Markdown>
+        </div>
       )}
 
       {!isAuthenticated && (

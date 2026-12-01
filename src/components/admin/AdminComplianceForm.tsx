@@ -1,14 +1,13 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Banner } from '@astryxdesign/core/Banner'
 import { Button } from '@astryxdesign/core/Button'
 import { Center } from '@astryxdesign/core/Center'
 import { Heading } from '@astryxdesign/core/Heading'
 import { Link } from '@astryxdesign/core/Link'
+import { Markdown } from '@astryxdesign/core/Markdown'
 import { HStack, VStack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import { TextInput } from '@astryxdesign/core/TextInput'
-import { marked } from 'marked'
-import DOMPurify from 'dompurify'
 import { adminComplianceAPI, type AdminComplianceStatus } from '@/api/admin/compliance'
 import { extractApiErrorMessage } from '@/utils/apiError'
 import { sanitizeUrl } from '@/utils/url'
@@ -34,7 +33,6 @@ export default function AdminComplianceForm({ status, onAccepted, onLogout }: {
   const source = sanitizeUrl(locale === 'zh' ? status.document_url_zh : status.document_url_en)
   const markdown = locale === 'zh' ? zhDocument : enDocument
   const localVersion = /^(?:版本：|Version:\s*)(\S+)\s*$/m.exec(markdown)?.[1]
-  const body = useMemo(() => DOMPurify.sanitize(marked.parse(markdown, { async: false }) as string), [markdown])
   const matches = Boolean(expected && phrase.trim() === expected)
   async function submit(event: FormEvent) {
     event.preventDefault()
@@ -63,7 +61,7 @@ export default function AdminComplianceForm({ status, onAccepted, onLogout }: {
             <Text weight="semibold">{t('adminCompliance.version')} · {status.version}</Text>
             {source && <Link href={source} isExternalLink>{t('adminCompliance.openDocument')}</Link>}
           </HStack>
-          {localVersion === status.version && <article tabIndex={0} aria-label={t('legal.adminCompliance')} className="compliance-document" dangerouslySetInnerHTML={{ __html: body }} />}
+          {localVersion === status.version && <article tabIndex={0} aria-label={t('legal.adminCompliance')} className="compliance-document"><Markdown headingLevelStart={2}>{markdown}</Markdown></article>}
           <form onSubmit={submit}>
             <VStack gap={3} hAlign="stretch">
               <TextInput label={t('adminCompliance.inputLabel')} description={expected} placeholder={t('adminCompliance.inputPlaceholder')}

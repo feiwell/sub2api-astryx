@@ -1,10 +1,9 @@
 import { toAppPath } from '@/utils/appPath'
 import { useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router'
-import { marked } from 'marked'
-import DOMPurify from 'dompurify'
 
 import { Heading } from '@astryxdesign/core/Heading'
+import { Markdown } from '@astryxdesign/core/Markdown'
 import { Text } from '@astryxdesign/core/Text'
 import { Center } from '@astryxdesign/core/Center'
 import { Spinner } from '@astryxdesign/core/Spinner'
@@ -15,11 +14,6 @@ import type { LoginAgreementDocument } from '@/types'
 // Import admin compliance documents
 import zhAdminCompliance from '~/legal/admin-compliance.zh.md?raw'
 import enAdminCompliance from '~/legal/admin-compliance.en.md?raw'
-
-marked.setOptions({
-  breaks: true,
-  gfm: true,
-})
 
 type LegalDocumentIcon = 'document' | 'shield' | 'globe' | 'cog'
 
@@ -63,9 +57,6 @@ export function LegalDocumentPage() {
 
   const hasContent = Boolean(currentDocument?.content_md?.trim())
 
-  const renderedHtml = hasContent
-    ? DOMPurify.sanitize(marked.parse(currentDocument!.content_md!.trim()) as string)
-    : ''
 
   const documentIcon: LegalDocumentIcon = (() => {
     const title = currentDocument?.title || ''
@@ -184,10 +175,9 @@ export function LegalDocumentPage() {
 
             {/* Document Content */}
             {hasContent ? (
-              <div
-                className="legal-document-content"
-                dangerouslySetInnerHTML={{ __html: renderedHtml }}
-              />
+              <div className="legal-document-content">
+                <Markdown autolink="gfm" headingLevelStart={2}>{currentDocument!.content_md!.trim()}</Markdown>
+              </div>
             ) : (
               <div className="rounded-lg border border-dashed border-gray-300 bg-white px-6 py-14 text-center text-sm text-gray-500 dark:border-dark-700 dark:bg-dark-900 dark:text-dark-400">
                 {t('legal.empty')}

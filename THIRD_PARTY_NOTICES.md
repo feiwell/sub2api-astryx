@@ -41,7 +41,7 @@ The versions below come from the standalone manifest. The versioned npm manifest
 | `@astryxdesign/core` 0.7.16, `@astryxdesign/theme-neutral` 0.7.16 | MIT. The theme package supplies the same notice as the tagged repository. [Astryx MIT](licenses/astryx-MIT.txt) |
 | `@stylexjs/stylex` 0.19.2 | MIT. [StyleX MIT](licenses/stylex-MIT.txt) · [Publisher's release revision](https://github.com/facebook/stylex/blob/d7e6174c5384c64b87bc5fde1f57eedd7c11c5aa/LICENSE) |
 | `react` 19.3.1, `react-dom` 19.3.1, `react-router` 7.18.5, `zustand` 5.1.0, `@vue/reactivity` 3.5.45 | MIT |
-| `axios` 1.21.1, `chart.js` 4.6.1, `react-chartjs-2` 5.3.1, `marked` 18.2.0, `qrcode` 1.5.4 | MIT. `react-chartjs-2` includes both `LICENSE` and `LICENSE.md`. |
+| `axios` 1.21.1, `chart.js` 4.6.1, `react-chartjs-2` 5.3.1, `qrcode` 1.5.4 | MIT. `react-chartjs-2` includes both `LICENSE` and `LICENSE.md`. |
 | `dompurify` 3.4.18 | MPL-2.0 **or** Apache-2.0, at the recipient's choice. [DOMPurify release license](https://github.com/cure53/DOMPurify/blob/37abc335c6a0aad2ac4f9dce6bd256d40c17acc4/LICENSE) |
 
 The build and test packages in the manifest declare MIT except TypeScript 5.9.3, which declares Apache-2.0 and carries `ThirdPartyNoticeText.txt`. Each dependency retains its own license. [Build and test package versions](package.json)

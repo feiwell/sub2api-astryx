@@ -18,13 +18,20 @@ import { useAuthStore } from '~/stores/auth'
 import { HomeLanding } from './home/HomeLanding'
 
 /**
- * Admin-provided home page HTML. The content is an admin-only setting, so it is
- * rendered as-is, exactly like the Vue page's v-html.
+ * Admin-provided home page HTML, like the Vue page's v-html but sanitized first:
+ * it is shown to every visitor, so a hijacked admin account must not be able to
+ * run inline handlers (onerror, onclick, javascript: links) on them. Layout and
+ * <style> blocks are kept. DOMPurify is only fetched for sites that use this.
  */
 function CustomHomeHtml({ html }: { html: string }) {
   const container = useRef<HTMLElement>(null)
   useEffect(() => {
-    if (container.current) container.current.innerHTML = html
+    let active = true
+    void import('dompurify').then(({ default: DOMPurify }) => {
+      if (!active || !container.current) return
+      container.current.innerHTML = DOMPurify.sanitize(html, { FORCE_BODY: true, ADD_TAGS: ['style'], ADD_ATTR: ['target'] })
+    })
+    return () => { active = false }
   }, [html])
   return <VStack ref={container} />
 }
