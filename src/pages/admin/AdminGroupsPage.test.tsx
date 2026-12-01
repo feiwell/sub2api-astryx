@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { LayerProvider } from '@astryxdesign/core/Layer'
 import { Theme } from '@astryxdesign/core/theme'
 import { neutralTheme } from '@astryxdesign/theme-neutral/built'
-import { setLocale, t } from '~/i18n'
+import { loadNamespace, setLocale, t } from '~/i18n'
 import { useAuthStore } from '~/stores/auth'
 import { AdminGroupsPage } from './AdminGroupsPage'
 
@@ -32,7 +32,8 @@ function renderGroups() {
   )
 }
 
-beforeAll(() => setLocale('en'))
+// Admin pages render behind RouteGuard, which loads the admin catalog first.
+beforeAll(() => setLocale('en').then(() => loadNamespace('admin')))
 beforeEach(() => {
   useAuthStore.setState({ runMode: 'standard' })
   api.list.mockResolvedValue({

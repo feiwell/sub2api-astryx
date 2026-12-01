@@ -4,7 +4,7 @@ import { LayerProvider } from '@astryxdesign/core/Layer'
 import { Theme } from '@astryxdesign/core/theme'
 import { neutralTheme } from '@astryxdesign/theme-neutral/built'
 import type { Account } from '@/types'
-import { setLocale, t } from '~/i18n'
+import { loadNamespace, setLocale, t } from '~/i18n'
 import { ModelWhitelistField } from './ModelWhitelistField'
 import { AccountFormDialog } from './AccountFormDialog'
 import { initialForm, type AccountForm } from './accountForm'
@@ -14,7 +14,8 @@ const api = vi.hoisted(() => ({ syncUpstreamModels: vi.fn(), syncUpstreamModelsP
 const toast = vi.hoisted(() => ({ warning: vi.fn(), info: vi.fn(), error: vi.fn(), success: vi.fn() }))
 vi.mock('~/lib/toast', () => ({ toast }))
 vi.mock('@/api/admin', () => ({ adminAPI: { accounts: api, settings: { getSettings: async () => ({}) }, proxies: { getAll: async () => [] } } }))
-beforeAll(() => setLocale('en'))
+// Admin pages render behind RouteGuard, which loads the admin catalog first.
+beforeAll(() => setLocale('en').then(() => loadNamespace('admin')))
 const account = { id: 7, type: 'apikey', platform: 'openai' } as Account
 const draft = { ...initialForm(null), platform: 'openai', key: ' example-key ' }
 function setup(f = draft, editing: Account | null = null) {

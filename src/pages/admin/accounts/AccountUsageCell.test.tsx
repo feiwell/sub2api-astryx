@@ -7,7 +7,7 @@ import { neutralTheme } from '@astryxdesign/theme-neutral/built'
 import { Table } from '@astryxdesign/core/Table'
 import { LayerProvider } from '@astryxdesign/core/Layer'
 import type { AccountListItem, AccountUsageInfo, UsageProgress } from '@/types'
-import { setLocale, t } from '~/i18n'
+import { loadNamespace, setLocale, t } from '~/i18n'
 import { formatDateTime } from '@/utils/format'
 import { ReauthAccountDialog } from './ReauthAccountDialog'
 import { AdminAccountsPage } from '../AdminAccountsPage'
@@ -56,7 +56,8 @@ function setViewport(desktop: boolean) {
   vi.mocked(window.matchMedia).mockImplementation(query => ({ matches: desktop && query.includes('min-width'), media: query,
     addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} } as unknown as MediaQueryList))
 }
-beforeAll(() => setLocale('en'))
+// Admin pages render behind RouteGuard, which loads the admin catalog first.
+beforeAll(() => setLocale('en').then(() => loadNamespace('admin')))
 beforeEach(() => {
   setViewport(true)
   api.getBatchUsage.mockResolvedValue({ usage: {}, errors: {} })

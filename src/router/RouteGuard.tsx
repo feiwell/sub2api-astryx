@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { Navigate, useLocation } from 'react-router'
 import { useAuthStore, selectIsAuthenticated, selectIsAdmin, selectIsSimpleMode } from '~/stores/auth'
 import { useAppStore } from '~/stores/app'
-import { useI18n } from '~/i18n'
+import { useI18n, useI18nNamespace } from '~/i18n'
 
 export interface RouteMeta {
   /** Defaults to true. */
@@ -50,11 +50,15 @@ export function RouteGuard({ meta, children }: { meta: RouteMeta; children: Reac
   const fetchPublicSettings = useAppStore((s) => s.fetchPublicSettings)
   const needsSettings = !!(meta.requiresPayment || meta.requiresSubscription)
   const [settingsReady, setSettingsReady] = useState(settingsLoaded || !needsSettings)
+  // Admins get the admin catalog on any page, so it is usually there before they open one.
+  const adminCatalogReady = useI18nNamespace(isAdmin ? 'admin' : null)
+  // Worked out on each render so the title follows a locale or catalog that arrives later.
+  const title = meta.titleKey ? t(meta.titleKey) : ''
 
   useEffect(() => {
     // Only routes with a title set it, so a layout guard never overrides its child page.
-    if (meta.titleKey) document.title = `${t(meta.titleKey)} - ${siteName}`
-  }, [meta.titleKey, siteName, t])
+    if (title) document.title = `${title} - ${siteName}`
+  }, [title, siteName])
 
   useEffect(() => {
     if (settingsReady) return
@@ -81,6 +85,7 @@ export function RouteGuard({ meta, children }: { meta: RouteMeta; children: Reac
   }
   if (meta.requiresAdmin && !isAdmin) return <Navigate to="/dashboard" replace />
   if (!settingsReady) return null
+  if (meta.requiresAdmin && !adminCatalogReady) return null
   if (meta.requiresPayment && settings?.payment_enabled === false) return <Navigate to={home} replace />
   if (meta.requiresSubscription && settings?.subscription_enabled === false) return <Navigate to={home} replace />
   if (isSimpleMode && meta.restrictedInSimpleMode) return <Navigate to={home} replace />
