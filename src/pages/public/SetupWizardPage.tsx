@@ -8,7 +8,7 @@ import { TextInput } from '@astryxdesign/core/TextInput'
 import { Selector } from '@astryxdesign/core/Selector'
 import { Switch } from '@astryxdesign/core/Switch'
 import { useI18n } from '~/i18n'
-import { buildGatewayUrl } from '~/lib/api/client'
+import { buildGatewayUrl } from '@/api/client'
 
 interface DatabaseConfig {
   host: string

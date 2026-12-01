@@ -7,7 +7,7 @@ import { Icon } from '@astryxdesign/core/Icon'
 import { HStack, StackItem } from '@astryxdesign/core/Stack'
 import { PlayIcon } from '@heroicons/react/24/outline'
 import type { AdminGroup, Proxy } from '@/types'
-import { adminAPI } from '~/lib/api/admin'
+import { adminAPI } from '@/api/admin'
 import { useI18n } from '~/i18n'
 import { selectIsSimpleMode, useAuthStore } from '~/stores/auth'
 

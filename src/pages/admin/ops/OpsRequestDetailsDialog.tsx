@@ -17,7 +17,7 @@ import { ArrowPathIcon, ClipboardDocumentIcon } from '@heroicons/react/24/outlin
 import { getConfiguredTablePageSizeOptions, normalizeTablePageSize } from '@/utils/tablePreferences'
 import { formatDateTime } from '@/views/admin/ops/utils/opsFormatters'
 import { useI18n } from '~/i18n'
-import { opsAPI, type OpsRequestDetail } from '~/lib/api/admin/ops'
+import { opsAPI, type OpsRequestDetail } from '@/api/admin/ops'
 import { copyToClipboard } from '~/lib/clipboard'
 import { loadAccountNamesFor } from './accountNames'
 import { statusColor } from './errorLog'

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useI18n } from '~/i18n'
-import { adminAPI } from '~/lib/api/admin'
+import { adminAPI } from '@/api/admin'
 import { toast } from '~/lib/toast'
 import { downloadCsv } from '~/pages/user/usage/usageExport'
 import type { UsageSort } from '~/pages/user/usage/usageQuery'

@@ -24,7 +24,7 @@ import type {
   UserAttributeType,
 } from '@/types'
 import { extractApiErrorMessage } from '@/utils/apiError'
-import { adminAPI } from '~/lib/api/admin'
+import { adminAPI } from '@/api/admin'
 import { useI18n } from '~/i18n'
 import { toast } from '~/lib/toast'
 

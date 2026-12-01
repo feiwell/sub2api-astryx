@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
-import { adminAPI } from '~/lib/api/admin'
+import { adminAPI } from '@/api/admin'
 
-// Same cache keys and event as the Vue admin-settings store. src/lib/api/client.ts writes the
+// Same cache keys and event as the Vue admin-settings store. shared/api/client.ts writes the
 // first key and fires the event when the backend answers "Ops monitoring is disabled".
 const ENABLED_KEY = 'ops_monitoring_enabled_cached'
 const REALTIME_KEY = 'ops_realtime_monitoring_enabled_cached'

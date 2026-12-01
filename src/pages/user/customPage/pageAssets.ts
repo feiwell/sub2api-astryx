@@ -1,5 +1,5 @@
 import type { CustomMenuItem } from '@/types'
-import { buildApiUrl } from '~/lib/api/url'
+import { buildApiUrl } from '@/api/url'
 
 /** Slug of the markdown page behind a menu item; '' when the item embeds a web page instead. */
 export function markdownSlugOf(item: CustomMenuItem): string {

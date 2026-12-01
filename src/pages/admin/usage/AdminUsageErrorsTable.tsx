@@ -14,7 +14,7 @@ import { formatDateTime } from '@/views/admin/ops/utils/opsFormatters'
 import type { ColumnChoice } from '~/components/usage/ColumnPicker'
 import { IpGeoCell } from '~/components/usage/IpGeo'
 import { useI18n } from '~/i18n'
-import type { OpsErrorLog } from '~/lib/api/admin/ops'
+import type { OpsErrorLog } from '@/api/admin/ops'
 import { OpsErrorDetailDialog } from '~/pages/admin/ops/OpsErrorDetailDialog'
 import {
   displayModel,

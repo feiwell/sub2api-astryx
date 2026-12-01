@@ -1,4 +1,4 @@
-import type { AlertEvent } from '~/lib/api/admin/ops'
+import type { AlertEvent } from '@/api/admin/ops'
 
 export type AlertBadgeVariant = 'error' | 'warning' | 'info' | 'success' | 'neutral'
 export type SilenceDuration = '1h' | '24h' | '7d'

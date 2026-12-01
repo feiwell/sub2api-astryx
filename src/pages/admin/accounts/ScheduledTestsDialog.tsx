@@ -28,7 +28,7 @@ import {
 } from '@heroicons/react/24/outline'
 import type { ClaudeModel, ScheduledTestPlan, ScheduledTestResult } from '@/types'
 import { formatDateTime } from '@/utils/format'
-import { adminAPI } from '~/lib/api/admin'
+import { adminAPI } from '@/api/admin'
 import { useI18n } from '~/i18n'
 import { toast } from '~/lib/toast'
 

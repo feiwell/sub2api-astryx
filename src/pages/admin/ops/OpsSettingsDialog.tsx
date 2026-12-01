@@ -23,7 +23,7 @@ import {
   type EmailNotificationConfig,
   type OpsAdvancedSettings,
   type OpsAlertRuntimeSettings,
-} from '~/lib/api/admin/ops'
+} from '@/api/admin/ops'
 import { toast } from '~/lib/toast'
 import { errorMessage } from './errors'
 import {

@@ -3,7 +3,7 @@ import { getConfig, updateConfig, type MonitorConfig } from '@/api/channelMonito
 import type { AdminGroup } from '@/types'
 import { extractApiErrorMessage } from '@/utils/apiError'
 import { t } from '~/i18n'
-import { getAllIncludingInactive } from '~/lib/api/admin/groups'
+import { getAllIncludingInactive } from '@/api/admin/groups'
 import { toast } from '~/lib/toast'
 import { isSameConfig, normalConfig } from './monitorV2Settings'
 

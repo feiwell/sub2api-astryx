@@ -3,7 +3,7 @@ import { expect, it, vi } from 'vitest'
 import { MonitorAccountField } from './MonitorAccountField'
 
 const accounts = vi.hoisted(() => ({ list: vi.fn(), getById: vi.fn() }))
-vi.mock('~/lib/api/admin', () => ({ adminAPI: { accounts } }))
+vi.mock('@/api/admin', () => ({ adminAPI: { accounts } }))
 vi.mock('~/i18n', () => ({ useI18n: () => ({ t: (key: string) => key }) }))
 
 const oauth = { id: 1, name: 'Valid OAuth', platform: 'openai', type: 'oauth' }

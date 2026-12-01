@@ -23,7 +23,7 @@ import {
 } from '@heroicons/react/24/outline'
 import { formatDateTime } from '@/utils/format'
 import { useI18n } from '~/i18n'
-import type { ContentModerationAPIKeyStatus } from '~/lib/api/admin/riskControl'
+import type { ContentModerationAPIKeyStatus } from '@/api/admin/riskControl'
 import { RiskAuditTestInput, RiskAuditTestResult } from './RiskAuditTest'
 import { MAX_VISIBLE_KEY_ROWS, canTestSavedKeys, isDeletableKey, isPendingDelete } from './riskKeys'
 import { apiKeyStatusColor, apiKeyStatusLabelKey, engineLabel } from './riskModel'

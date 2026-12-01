@@ -19,8 +19,8 @@ import {
   systemAPI,
   type VersionInfo,
   type RollbackVersionInfo,
-} from '~/lib/api/admin/system'
-import { uiUpdateAPI, type UiUpdateStatus } from '~/lib/api/admin/uiUpdate'
+} from '@/api/admin/system'
+import { uiUpdateAPI, type UiUpdateStatus } from '@/api/admin/uiUpdate'
 import { useI18n } from '~/i18n'
 import { toast } from '~/lib/toast'
 

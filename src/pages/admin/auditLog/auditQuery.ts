@@ -1,4 +1,4 @@
-import type { AuditLogQuery } from '~/lib/api/admin/audit'
+import type { AuditLogQuery } from '@/api/admin/audit'
 
 /** Preset windows, by the names the ops page gives them (`admin.ops.timeRange.*`). Each ends now. */
 export const AUDIT_PRESET_RANGES = ['30m', '1h', '6h', '24h', '7d', '30d'] as const

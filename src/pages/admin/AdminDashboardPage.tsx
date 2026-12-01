@@ -34,7 +34,7 @@ import type { DashboardStats, ModelStat, TrendDataPoint, UserSpendingRankingItem
 import { TokenTrendChart } from '~/components/charts/TokenTrendChart'
 import { Page } from '~/components/common/Page'
 import { useI18n } from '~/i18n'
-import { adminAPI } from '~/lib/api/admin'
+import { adminAPI } from '@/api/admin'
 import { toast } from '~/lib/toast'
 import { useBatchImageAccess } from '~/stores/batchImageAccess'
 import {

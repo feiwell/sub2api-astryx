@@ -5,7 +5,7 @@ import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/Segme
 import { HStack, VStack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import { useI18n } from '~/i18n'
-import { opsAPI, type OpsRateSummary } from '~/lib/api/admin/ops'
+import { opsAPI, type OpsRateSummary } from '@/api/admin/ops'
 import { OpsCardHeader, OpsFacts } from './OpsStatCard'
 import { realtimeWindowsFor, type OpsTimeRange, type RealtimeWindow } from './filters'
 import { formatRate } from './health'

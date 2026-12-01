@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { getConfiguredTablePageSizeOptions, normalizeTablePageSize } from '@/utils/tablePreferences'
-import { adminAPI } from '~/lib/api/admin'
-import type { AuditLog } from '~/lib/api/admin/audit'
+import { adminAPI } from '@/api/admin'
+import type { AuditLog } from '@/api/admin/audit'
 import { buildAuditQuery, emptyAuditFilters, type AuditFilters } from './auditQuery'
 import { auditErrorMessage } from './auditText'
 

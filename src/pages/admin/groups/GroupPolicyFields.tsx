@@ -19,7 +19,7 @@ import {
   messagesDispatchConfigToFormState,
   supportsMessagesDispatchPlatform,
 } from '@/views/admin/groupsMessagesDispatch'
-import { adminAPI } from '~/lib/api/admin'
+import { adminAPI } from '@/api/admin'
 import { useI18n } from '~/i18n'
 import type { GroupFieldProps } from './GroupExtraFields'
 

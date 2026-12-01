@@ -5,7 +5,7 @@ import { CheckboxInput } from '@astryxdesign/core/CheckboxInput'
 import { HStack, VStack } from '@astryxdesign/core/Stack'
 import { TextInput } from '@astryxdesign/core/TextInput'
 import { useI18n } from '~/i18n'
-import type { SystemSettings, UpdateSettingsRequest } from '~/lib/api/admin/settings'
+import type { SystemSettings, UpdateSettingsRequest } from '@/api/admin/settings'
 
 interface LinuxDoOAuthSettingsProps {
   settings: SystemSettings

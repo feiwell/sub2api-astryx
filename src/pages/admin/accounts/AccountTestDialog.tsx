@@ -23,9 +23,9 @@ import {
   Squares2X2Icon,
 } from '@heroicons/react/24/outline'
 import type { Account, ClaudeModel } from '@/types'
-import { adminAPI } from '~/lib/api/admin'
-import { buildApiUrl } from '~/lib/api/url'
-import { ADMIN_UI_REQUEST_HEADER } from '~/lib/api/adminUIRequest'
+import { adminAPI } from '@/api/admin'
+import { buildApiUrl } from '@/api/url'
+import { ADMIN_UI_REQUEST_HEADER } from '@/api/adminUIRequest'
 import { copyToClipboard } from '~/lib/clipboard'
 import { useI18n } from '~/i18n'
 

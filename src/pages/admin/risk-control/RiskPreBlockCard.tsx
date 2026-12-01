@@ -4,7 +4,7 @@ import { Heading } from '@astryxdesign/core/Heading'
 import { VStack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import { useI18n } from '~/i18n'
-import type { ContentModerationRuntimeStatus } from '~/lib/api/admin/riskControl'
+import type { ContentModerationRuntimeStatus } from '@/api/admin/riskControl'
 import { formatCount, formatMs } from './riskFormat'
 import { RiskStatCell } from './RiskStatCell'
 

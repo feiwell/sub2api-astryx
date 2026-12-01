@@ -19,7 +19,7 @@ import { TextInput } from '@astryxdesign/core/TextInput'
 import { PlusIcon, TrashIcon } from '@heroicons/react/24/outline'
 import type { LoginAgreementDocument } from '@/types'
 import { useI18n } from '~/i18n'
-import type { SystemSettings } from '~/lib/api/admin/settings'
+import type { SystemSettings } from '@/api/admin/settings'
 import { toast } from '~/lib/toast'
 
 interface AgreementSettingsTabProps {

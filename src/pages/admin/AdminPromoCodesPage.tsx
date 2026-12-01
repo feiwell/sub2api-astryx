@@ -62,7 +62,7 @@ import {
 
 import {toast} from '~/lib/toast';
 import {copyToClipboard} from '~/lib/clipboard';
-import {adminAPI} from '~/lib/api/admin';
+import {adminAPI} from '@/api/admin';
 import {formatDateTime as formatFullDateTime, formatDateTimeLocalInput, parseDateTimeLocalInput} from '@/utils/format';
 import type {PromoCode, PromoCodeUsage} from '@/types';
 

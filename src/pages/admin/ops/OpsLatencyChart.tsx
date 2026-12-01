@@ -1,6 +1,6 @@
 import { Bar } from 'react-chartjs-2'
 import { useI18n } from '~/i18n'
-import type { OpsLatencyHistogramResponse } from '~/lib/api/admin/ops'
+import type { OpsLatencyHistogramResponse } from '@/api/admin/ops'
 import { OpsChartCard } from './OpsChartCard'
 import type { OpsPanel } from './useOpsDashboardData'
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { ContentModerationLog } from '~/lib/api/admin/riskControl'
+import type { ContentModerationLog } from '@/api/admin/riskControl'
 import {
   LOG_ENDPOINTS,
   auditSourceText,

@@ -1,4 +1,4 @@
-import type { OpsDashboardOverview, OpsJobHeartbeat, OpsMetricThresholds } from '~/lib/api/admin/ops'
+import type { OpsDashboardOverview, OpsJobHeartbeat, OpsMetricThresholds } from '@/api/admin/ops'
 
 /** Colour of a status mark: the variants StatusDot and ProgressBar share. */
 export type OpsTone = 'success' | 'warning' | 'error' | 'neutral'

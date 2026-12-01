@@ -1,9 +1,9 @@
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useUpdateNotice } from './useUpdateNotice'
-import { checkUpdates } from '~/lib/api/admin/system'
+import { checkUpdates } from '@/api/admin/system'
 
-vi.mock('~/lib/api/admin/system', () => ({ checkUpdates: vi.fn() }))
+vi.mock('@/api/admin/system', () => ({ checkUpdates: vi.fn() }))
 vi.mock('~/lib/visiblePolling', () => ({
   pollWhileVisible: (check: () => void) => {
     window.addEventListener('test-update-poll', check)

@@ -30,8 +30,8 @@ import {
   type PendingOAuthExchangeResponse,
 } from '@/api/auth'
 import { clearAllAffiliateReferralCodes, loadOAuthAffiliateCode, oauthAffiliatePayload } from '@/utils/oauthAffiliate'
-import { apiClient } from '~/lib/api/client'
-import { getAPIBaseURL } from '~/lib/api/url'
+import { apiClient } from '@/api/client'
+import { getAPIBaseURL } from '@/api/url'
 import { AuthLayout } from '~/layouts/AuthLayout'
 import { useI18n } from '~/i18n'
 import { useAuthStore } from '~/stores/auth'

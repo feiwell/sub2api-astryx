@@ -3,8 +3,8 @@ import { getPersistedPageSize, setPersistedPageSize } from '@/composables/usePer
 import { extractApiErrorMessage } from '@/utils/apiError'
 import { getConfiguredTablePageSizeOptions } from '@/utils/tablePreferences'
 import { t as translate } from '~/i18n'
-import { adminAPI } from '~/lib/api/admin'
-import type { ChannelMonitor } from '~/lib/api/admin/channelMonitor'
+import { adminAPI } from '@/api/admin'
+import type { ChannelMonitor } from '@/api/admin/channelMonitor'
 import { buildMonitorListParams, emptyMonitorFilters, type MonitorFilters } from './monitorQuery'
 
 const SEARCH_DELAY_MS = 300

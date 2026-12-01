@@ -8,7 +8,7 @@ import { HStack, VStack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import { OrderStatus } from '~/components/payment/OrderStatus'
 import { useI18n } from '~/i18n'
-import { adminAPI } from '~/lib/api/admin'
+import { adminAPI } from '@/api/admin'
 import {
   NO_VALUE,
   creditText,

@@ -11,7 +11,7 @@ import { Table, proportional, type TableColumn } from '@astryxdesign/core/Table'
 import { Text } from '@astryxdesign/core/Text'
 import { formatMemorySizeMB } from '@/views/admin/ops/utils/opsFormatters'
 import { useI18n } from '~/i18n'
-import type { OpsDashboardOverview, OpsJobHeartbeat } from '~/lib/api/admin/ops'
+import type { OpsDashboardOverview, OpsJobHeartbeat } from '@/api/admin/ops'
 import { OpsStatCard } from './OpsStatCard'
 import {
   GOROUTINES_CRITICAL_AT,

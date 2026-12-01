@@ -52,7 +52,7 @@ import {
 import { formatDateTime, formatDateTimeToMinute } from '@/utils/format'
 import { getPersistedPageSize, setPersistedPageSize } from '@/composables/usePersistedPageSize'
 import { getConfiguredTablePageSizeOptions } from '@/utils/tablePreferences'
-import { adminAPI } from '~/lib/api/admin'
+import { adminAPI } from '@/api/admin'
 import { Page } from '~/components/common/Page'
 import { useI18n } from '~/i18n'
 import { toast } from '~/lib/toast'

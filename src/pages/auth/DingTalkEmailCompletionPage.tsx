@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { persistOAuthTokenContext, type PendingOAuthExchangeResponse } from '@/api/auth'
 import { clearAllAffiliateReferralCodes } from '@/utils/oauthAffiliate'
-import { apiClient } from '~/lib/api/client'
+import { apiClient } from '@/api/client'
 import { AuthLayout } from '~/layouts/AuthLayout'
 import {
   PendingOAuthCreateAccountForm,

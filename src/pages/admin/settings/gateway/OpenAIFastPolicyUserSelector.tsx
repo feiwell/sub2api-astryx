@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Tokenizer, type TokenizerChange } from '@astryxdesign/core/Tokenizer'
 import { TypeaheadItem, type SearchableItem, type SearchSource } from '@astryxdesign/core/Typeahead'
 import { useI18n } from '~/i18n'
-import { adminAPI } from '~/lib/api/admin'
+import { adminAPI } from '@/api/admin'
 
 interface UserInfo {
   email: string

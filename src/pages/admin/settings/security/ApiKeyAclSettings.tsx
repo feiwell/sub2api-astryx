@@ -3,7 +3,7 @@ import { Text } from '@astryxdesign/core/Text'
 import { Tokenizer } from '@astryxdesign/core/Tokenizer'
 import { TypeaheadItem, type SearchableItem, type SearchSource } from '@astryxdesign/core/Typeahead'
 import { useI18n } from '~/i18n'
-import type { SystemSettings } from '~/lib/api/admin/settings'
+import type { SystemSettings } from '@/api/admin/settings'
 
 interface ApiKeyAclSettingsProps {
   settings: SystemSettings

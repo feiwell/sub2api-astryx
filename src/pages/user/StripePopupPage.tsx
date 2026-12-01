@@ -12,7 +12,7 @@ import { VStack } from '@astryxdesign/core/Stack'
 import { CheckCircleIcon } from '@heroicons/react/24/outline'
 import { extractI18nErrorMessage } from '@/utils/apiError'
 import { isMobileDevice } from '@/utils/device'
-import { buildApiUrl } from '~/lib/api/url'
+import { buildApiUrl } from '@/api/url'
 import { CenteredFrame } from '~/components/common/CenteredFrame'
 import { useI18n } from '~/i18n'
 

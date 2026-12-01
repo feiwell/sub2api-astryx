@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { adminAPI } from '~/lib/api/admin'
+import { adminAPI } from '@/api/admin'
 import type { DashboardStats } from '@/types/payment'
 import { normalizeDashboardStats } from './dashboardModel'
 

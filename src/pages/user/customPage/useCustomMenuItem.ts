@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { CustomMenuItem } from '@/types'
-import { getSettings } from '~/lib/api/admin/settings'
+import { getSettings } from '@/api/admin/settings'
 import { useAppStore } from '~/stores/app'
 import { selectIsAdmin, useAuthStore } from '~/stores/auth'
 

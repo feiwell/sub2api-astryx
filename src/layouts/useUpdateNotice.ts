@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { checkUpdates } from '~/lib/api/admin/system'
+import { checkUpdates } from '@/api/admin/system'
 import { pollWhileVisible } from '~/lib/visiblePolling'
 import { toAppPath } from '@/utils/appPath'
 

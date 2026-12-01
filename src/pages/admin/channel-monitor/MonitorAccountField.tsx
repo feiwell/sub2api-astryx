@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Typeahead, TypeaheadItem, type SearchSource, type SearchableItem } from '@astryxdesign/core/Typeahead'
 import { useI18n } from '~/i18n'
-import { adminAPI } from '~/lib/api/admin'
-import type { Provider } from '~/lib/api/admin/channelMonitor'
+import { adminAPI } from '@/api/admin'
+import type { Provider } from '@/api/admin/channelMonitor'
 
 type Item = SearchableItem
 

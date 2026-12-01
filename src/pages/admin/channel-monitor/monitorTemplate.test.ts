@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { AssociatedMonitorBrief, ChannelMonitorTemplate } from '~/lib/api/admin/channelMonitorTemplate'
+import type { AssociatedMonitorBrief, ChannelMonitorTemplate } from '@/api/admin/channelMonitorTemplate'
 import { FORM_PROVIDERS } from './monitorForm'
 import { emptyRequestDraft } from './monitorRequest'
 import {

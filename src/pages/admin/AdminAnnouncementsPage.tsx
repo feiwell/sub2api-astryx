@@ -77,7 +77,7 @@ import {
 } from '@/utils/format';
 import {getPersistedPageSize, setPersistedPageSize} from '@/composables/usePersistedPageSize';
 import {getConfiguredTablePageSizeOptions} from '@/utils/tablePreferences';
-import {adminAPI} from '~/lib/api/admin';
+import {adminAPI} from '@/api/admin';
 import type {
   AdminGroup,
   Announcement,

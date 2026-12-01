@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { HStack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import { Button } from '@astryxdesign/core/Button'
-import { systemAPI } from '~/lib/api/admin/system'
+import { systemAPI } from '@/api/admin/system'
 import { useI18n } from '~/i18n'
 import { useAuthStore, selectIsAdmin } from '~/stores/auth'
 

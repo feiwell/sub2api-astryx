@@ -18,7 +18,7 @@ import { CheckCircleIcon, NoSymbolIcon } from '@heroicons/react/24/outline'
 import { formatDateTime } from '@/utils/format'
 import { formatDateTime as formatShortDateTime } from '@/views/admin/ops/utils/opsFormatters'
 import { useI18n } from '~/i18n'
-import { opsAPI, type AlertEvent } from '~/lib/api/admin/ops'
+import { opsAPI, type AlertEvent } from '@/api/admin/ops'
 import { toast } from '~/lib/toast'
 import {
   alertDimension,

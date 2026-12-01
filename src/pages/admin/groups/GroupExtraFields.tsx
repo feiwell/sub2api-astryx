@@ -30,7 +30,7 @@ import {
 } from '@/views/admin/groupsProfitControl'
 import { useI18n } from '~/i18n'
 import { availableLocales } from '~/i18n/core'
-import { adminAPI } from '~/lib/api/admin'
+import { adminAPI } from '@/api/admin'
 import { GroupPolicyFields } from './GroupPolicyFields'
 
 export function GroupTranslations({ value = {}, onChange }: { value?: GroupI18n; onChange: (v: GroupI18n) => void }) {

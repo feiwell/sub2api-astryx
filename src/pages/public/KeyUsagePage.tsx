@@ -31,7 +31,7 @@ import { FeatureFlags, resolveFeatureFlag } from '@/utils/featureFlags'
 import { PublicPageFrame } from '~/components/common/PublicPageFrame'
 import { useI18n } from '~/i18n'
 import { useAppStore } from '~/stores/app'
-import { buildGatewayUrl } from '~/lib/api/client'
+import { buildGatewayUrl } from '@/api/client'
 import { toast } from '~/lib/toast'
 
 interface UsageWindow {

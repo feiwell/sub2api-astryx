@@ -31,7 +31,7 @@ import { formatNumber } from '@/utils/format'
 import { getConfiguredTablePageSizeOptions, normalizeTablePageSize } from '@/utils/tablePreferences'
 import { formatDateTime } from '@/views/admin/ops/utils/opsFormatters'
 import { useI18n } from '~/i18n'
-import { opsAPI, type OpsErrorListView, type OpsErrorLog } from '~/lib/api/admin/ops'
+import { opsAPI, type OpsErrorListView, type OpsErrorLog } from '@/api/admin/ops'
 import { OpsFacts } from './OpsStatCard'
 import {
   displayModel,

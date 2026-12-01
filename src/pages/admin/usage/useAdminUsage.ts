@@ -4,7 +4,7 @@ import type { AdminUsageQueryParams, AdminUsageStatsResponse } from '@/api/admin
 import { getPersistedPageSize, setPersistedPageSize } from '@/composables/usePersistedPageSize'
 import type { AdminUsageLog, GroupStat, ModelStat, TrendDataPoint } from '@/types'
 import { getConfiguredTablePageSizeOptions } from '@/utils/tablePreferences'
-import { adminAPI } from '~/lib/api/admin'
+import { adminAPI } from '@/api/admin'
 import {
   NEWEST_FIRST,
   granularityForRange,

@@ -31,7 +31,7 @@ import {
   resolveOpenAIWSModeHintKey,
   type OpenAIWSMode,
 } from '@/utils/openaiWsMode'
-import { adminAPI } from '~/lib/api/admin'
+import { adminAPI } from '@/api/admin'
 import { useI18n } from '~/i18n'
 import { toast } from '~/lib/toast'
 import { GroupPicker, ProxyPicker } from './AccountPickers'

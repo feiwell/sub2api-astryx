@@ -13,7 +13,7 @@ import { useUpstreamModelSync } from './useUpstreamModelSync'
 const api = vi.hoisted(() => ({ syncUpstreamModels: vi.fn(), syncUpstreamModelsPreview: vi.fn(), create: vi.fn() }))
 const toast = vi.hoisted(() => ({ warning: vi.fn(), info: vi.fn(), error: vi.fn(), success: vi.fn() }))
 vi.mock('~/lib/toast', () => ({ toast }))
-vi.mock('~/lib/api/admin', () => ({ adminAPI: { accounts: api, settings: { getSettings: async () => ({}) }, proxies: { getAll: async () => [] } } }))
+vi.mock('@/api/admin', () => ({ adminAPI: { accounts: api, settings: { getSettings: async () => ({}) }, proxies: { getAll: async () => [] } } }))
 beforeAll(() => setLocale('en'))
 const account = { id: 7, type: 'apikey', platform: 'openai' } as Account
 const draft = { ...initialForm(null), platform: 'openai', key: ' example-key ' }

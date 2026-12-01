@@ -9,7 +9,7 @@ import { Text } from '@astryxdesign/core/Text'
 import { Badge } from '@astryxdesign/core/Badge'
 import { useI18n } from '~/i18n'
 import { toast } from '~/lib/toast'
-import { adminAPI } from '~/lib/api/admin'
+import { adminAPI } from '@/api/admin'
 import type { AdminUser } from '@/types'
 
 interface UserBalanceDialogProps {

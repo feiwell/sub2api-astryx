@@ -4,7 +4,7 @@ import type {
   ContentModerationRuntimeStatus,
   ContentModerationTestAuditResult,
   ModerationEngine,
-} from '~/lib/api/admin/riskControl'
+} from '@/api/admin/riskControl'
 import { engineDraftFromConfig, type EngineDraft, type RiskDraft } from './riskForm'
 import {
   MAX_VISIBLE_KEY_ROWS,

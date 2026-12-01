@@ -1,5 +1,5 @@
 import { PROVIDERS } from '@/constants/channelMonitor'
-import type { ChannelMonitor, ExtraModelStatus, ListParams, Provider } from '~/lib/api/admin/channelMonitor'
+import type { ChannelMonitor, ExtraModelStatus, ListParams, Provider } from '@/api/admin/channelMonitor'
 
 export type EnabledFilter = '' | 'true' | 'false'
 

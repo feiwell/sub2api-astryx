@@ -25,9 +25,9 @@ vi.mock('~/lib/clipboard', () => ({ copyToClipboard: vi.fn() }))
 
 const api = vi.hoisted(() => ({ getOllamaCloudUsage:vi.fn(), saveOllamaCloudUsageSession:vi.fn(), revertProxyFallback:vi.fn(), list: vi.fn(), getById: vi.fn(), exchangeCode: vi.fn(), generateAuthUrl: vi.fn(), applyOAuthCredentials: vi.fn(), update: vi.fn(), batchClearError: vi.fn(), getBatchUsage: vi.fn(), getBatchTodayStats: vi.fn(), getUsage: vi.fn(),
   refreshOpenAIQuota: vi.fn(), resetOpenAIQuota: vi.fn(), queryGrok: vi.fn(), queryQuota: vi.fn(), queryBalance: vi.fn(), refreshOllamaCloudUsage: vi.fn(), refreshOpenCodeGoUsage: vi.fn() }))
-vi.mock('~/lib/api/admin', () => ({ adminAPI: { accounts: api, settings: { getSettings: async () => ({}) }, groups: { getAll: async () => [] }, proxies: { getAll: async () => [] }, grok: { queryQuota: api.queryGrok }, cnProviders: { queryQuota: api.queryQuota, queryBalance: api.queryBalance } } }))
+vi.mock('@/api/admin', () => ({ adminAPI: { accounts: api, settings: { getSettings: async () => ({}) }, groups: { getAll: async () => [] }, proxies: { getAll: async () => [] }, grok: { queryQuota: api.queryGrok }, cnProviders: { queryQuota: api.queryQuota, queryBalance: api.queryBalance } } }))
 const credits = vi.hoisted(() => ({ getClaudeResetCredits: vi.fn(), redeemClaudeResetCredit: vi.fn() }))
-vi.mock('~/lib/api/admin/claudeResetCredits', () => credits)
+vi.mock('@/api/admin/claudeResetCredits', () => credits)
 
 function account(id: number, platform: string, type: AccountListItem['type'], fields?: Partial<AccountListItem>): AccountListItem {
   return { id, platform, type, name: `Account-${id}`, concurrency: 2, priority: 1, status: 'active', schedulable: true,

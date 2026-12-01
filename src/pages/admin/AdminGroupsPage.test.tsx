@@ -20,7 +20,7 @@ const api = vi.hoisted(() => ({
   create: vi.fn(),
   update: vi.fn(),
 }))
-vi.mock('~/lib/api/admin', () => ({ adminAPI: { groups: api } }))
+vi.mock('@/api/admin', () => ({ adminAPI: { groups: api } }))
 
 function renderGroups() {
   return render(

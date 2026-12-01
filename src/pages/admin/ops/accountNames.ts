@@ -1,4 +1,4 @@
-import { accountsAPI } from '~/lib/api/admin/accounts'
+import { accountsAPI } from '@/api/admin/accounts'
 
 const PAGE_SIZE = 1000
 

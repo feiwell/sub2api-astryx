@@ -45,7 +45,7 @@ import {
 import type {PluginInstallation, PluginUISession} from '@/api/admin/plugins';
 import {isStepUpBlocked, isStepUpCancelled, stepUpBlockReason, useStepUp} from '~/components/auth/StepUp';
 import {toast} from '~/lib/toast';
-import {adminAPI} from '~/lib/api/admin';
+import {adminAPI} from '@/api/admin';
 
 type Plugin = PluginInstallation & Record<string, unknown>;
 

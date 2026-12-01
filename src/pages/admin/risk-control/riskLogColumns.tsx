@@ -8,7 +8,7 @@ import { Text } from '@astryxdesign/core/Text'
 import { CheckCircleIcon, EyeIcon } from '@heroicons/react/24/outline'
 import { formatDateOnly, formatTime } from '@/utils/format'
 import { useI18n } from '~/i18n'
-import type { ContentModerationLog } from '~/lib/api/admin/riskControl'
+import type { ContentModerationLog } from '@/api/admin/riskControl'
 import {
   NO_VALUE,
   callerText,

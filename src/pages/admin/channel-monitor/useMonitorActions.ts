@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { extractApiErrorMessage } from '@/utils/apiError'
 import { useI18n } from '~/i18n'
-import { adminAPI } from '~/lib/api/admin'
-import type { ChannelMonitor, CheckResult } from '~/lib/api/admin/channelMonitor'
+import { adminAPI } from '@/api/admin'
+import type { ChannelMonitor, CheckResult } from '@/api/admin/channelMonitor'
 import { toast } from '~/lib/toast'
 import type { ChannelMonitors } from './useChannelMonitors'
 

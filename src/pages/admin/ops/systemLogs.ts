@@ -3,7 +3,7 @@ import type {
   OpsSystemLog,
   OpsSystemLogCleanupRequest,
   OpsSystemLogQuery,
-} from '~/lib/api/admin/ops'
+} from '@/api/admin/ops'
 
 export type SystemLogTimeRange = NonNullable<OpsSystemLogQuery['time_range']>
 export type LogLevelVariant = 'error' | 'warning' | 'info' | 'neutral'

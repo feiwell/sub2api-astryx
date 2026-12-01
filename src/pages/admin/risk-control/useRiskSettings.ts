@@ -2,12 +2,12 @@ import { useEffect, useState } from 'react'
 import type { NumberInputEntryError } from '@astryxdesign/core/NumberInput'
 import { extractApiErrorMessage } from '@/utils/apiError'
 import { useI18n } from '~/i18n'
-import { adminAPI } from '~/lib/api/admin'
+import { adminAPI } from '@/api/admin'
 import type {
   ContentModerationAPIKeyStatus,
   ContentModerationConfig,
   ContentModerationTestAuditResult,
-} from '~/lib/api/admin/riskControl'
+} from '@/api/admin/riskControl'
 import { toast } from '~/lib/toast'
 import {
   ENGINES,

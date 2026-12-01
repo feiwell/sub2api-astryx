@@ -3,7 +3,7 @@ import type {
   OpsAdvancedSettings,
   OpsAlertRuntimeSettings,
   OpsMetricThresholds,
-} from '~/lib/api/admin/ops'
+} from '@/api/admin/ops'
 
 /** The four thresholds of the overview as the form holds them: every one a number. */
 export interface MetricThresholdValues {

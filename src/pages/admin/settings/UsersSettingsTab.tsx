@@ -18,7 +18,7 @@ import {
   type PlatformQuotaLimits,
   type QuotaWindowType,
   type SystemSettings,
-} from '~/lib/api/admin/settings'
+} from '@/api/admin/settings'
 
 interface UsersSettingsTabProps {
   settings: SystemSettings

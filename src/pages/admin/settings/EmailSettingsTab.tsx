@@ -15,7 +15,7 @@ import { TextInput } from '@astryxdesign/core/TextInput'
 import { PlusIcon, TrashIcon } from '@heroicons/react/24/outline'
 import type { NotifyEmailEntry } from '@/types'
 import { useI18n } from '~/i18n'
-import { adminAPI } from '~/lib/api/admin'
+import { adminAPI } from '@/api/admin'
 import { toast } from '~/lib/toast'
 
 interface EmailFormState {

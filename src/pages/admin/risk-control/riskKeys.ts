@@ -3,7 +3,7 @@ import type {
   ContentModerationRuntimeStatus,
   ContentModerationTestAuditResult,
   ModerationEngine,
-} from '~/lib/api/admin/riskControl'
+} from '@/api/admin/riskControl'
 import { ENGINES, withEngine, type EngineDraft, type KeysWriteMode, type RiskDraft } from './riskForm'
 import { savedKeyStatuses } from './riskStatus'
 

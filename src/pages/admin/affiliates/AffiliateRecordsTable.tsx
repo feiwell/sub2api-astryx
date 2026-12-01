@@ -27,14 +27,14 @@ import {
   type TableSortState,
 } from '@astryxdesign/core/Table'
 import { ArrowPathIcon } from '@heroicons/react/24/outline'
-import { adminAPI } from '~/lib/api/admin'
+import { adminAPI } from '@/api/admin'
 import type {
   AffiliateInviteRecord,
   AffiliateRebateRecord,
   AffiliateTransferRecord,
   AffiliateUserOverview,
   ListAffiliateRecordsParams,
-} from '~/lib/api/admin/affiliates'
+} from '@/api/admin/affiliates'
 import { extractI18nErrorMessage } from '@/utils/apiError'
 import { formatDateTime as formatDisplayDateTime } from '@/utils/format'
 import {

@@ -11,7 +11,7 @@ import { StatusDot } from '@astryxdesign/core/StatusDot'
 import { Text } from '@astryxdesign/core/Text'
 import { LightBulbIcon } from '@heroicons/react/24/outline'
 import { useI18n } from '~/i18n'
-import type { OpsDashboardOverview } from '~/lib/api/admin/ops'
+import type { OpsDashboardOverview } from '@/api/admin/ops'
 import { OpsCardHeader } from './OpsStatCard'
 import { buildDiagnosis, finite, healthTone, isSystemIdle, type DiagnosisItem, type OpsTone } from './health'
 

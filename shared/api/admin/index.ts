@@ -127,3 +127,8 @@ export type {
   PluginUISession,
   PluginTestResult
 } from './plugins'
+export type { ChannelMonitor } from './channelMonitor'
+export type { SystemSettings } from './settings'
+export type { BackupS3Config, BackupScheduleConfig, BackupRecord } from './backup'
+export type { ContentModerationRuntimeStatus } from './riskControl'
+export type { Account, AccountListItem, PaginatedResponse } from '@/types'

@@ -31,7 +31,7 @@ import type {
 } from '@/types'
 import { CONCRETE_PLATFORM_OPTIONS } from '@/constants/platforms'
 import { extractApiErrorMessage } from '@/utils/apiError'
-import { adminAPI } from '~/lib/api/admin'
+import { adminAPI } from '@/api/admin'
 import { useI18n } from '~/i18n'
 import { toast } from '~/lib/toast'
 import { groupPlatformLabel } from './groupPlatform'

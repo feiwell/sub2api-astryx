@@ -3,7 +3,7 @@ import type {
   ContentModerationAPIKeyLoad,
   ContentModerationAPIKeyStatus,
   ContentModerationRuntimeStatus,
-} from '~/lib/api/admin/riskControl'
+} from '@/api/admin/riskControl'
 import {
   busiestKeyTotal,
   isEngineUnavailable,

@@ -27,7 +27,7 @@ import { Token } from '@astryxdesign/core/Token'
 import { isStepUpBlocked, isStepUpCancelled, stepUpBlockReason, useStepUp } from '~/components/auth/StepUp'
 import { Page } from '~/components/common/Page'
 import { useI18n } from '~/i18n'
-import { adminAPI } from '~/lib/api/admin'
+import { adminAPI } from '@/api/admin'
 import type {
   BackupDownloadPart,
   BackupMonthlyArchiveConfig,
@@ -35,7 +35,7 @@ import type {
   BackupS3Config,
   BackupScheduleConfig,
   ImageStorageConfig,
-} from '~/lib/api/admin/backup'
+} from '@/api/admin/backup'
 import { toast } from '~/lib/toast'
 
 type Translate = ReturnType<typeof useI18n>['t']

@@ -9,7 +9,7 @@ import { HStack, VStack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import { TextInput } from '@astryxdesign/core/TextInput'
 import { useI18n } from '~/i18n'
-import type { SystemSettings, UpdateSettingsRequest } from '~/lib/api/admin/settings'
+import type { SystemSettings, UpdateSettingsRequest } from '@/api/admin/settings'
 
 const PROVIDERS = ['turnstile', 'tencent', 'aliyun'] as const
 

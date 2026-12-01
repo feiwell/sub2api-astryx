@@ -44,7 +44,7 @@ import {
   PresentationChartLineIcon,
 } from '@heroicons/react/24/outline'
 import type { Account, AccountUsageHistory, AccountUsageStatsResponse, EndpointStat } from '@/types'
-import { adminAPI } from '~/lib/api/admin'
+import { adminAPI } from '@/api/admin'
 import { useI18n } from '~/i18n'
 import { useAppStore } from '~/stores/app'
 import { SERIES_COLORS, readChartInk, type ChartInk } from '~/components/charts/chartTheme'

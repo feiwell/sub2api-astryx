@@ -11,7 +11,7 @@ import { Switch } from '@astryxdesign/core/Switch'
 import { Text } from '@astryxdesign/core/Text'
 import { TextInput } from '@astryxdesign/core/TextInput'
 import { useI18n } from '~/i18n'
-import { opsAPI, type AlertRule, type MetricType, type Operator } from '~/lib/api/admin/ops'
+import { opsAPI, type AlertRule, type MetricType, type Operator } from '@/api/admin/ops'
 import { toast } from '~/lib/toast'
 import {
   ALERT_METRICS,

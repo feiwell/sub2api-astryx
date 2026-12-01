@@ -1,10 +1,10 @@
-import type { APIMode, BodyOverrideMode, Provider } from '~/lib/api/admin/channelMonitor'
+import type { APIMode, BodyOverrideMode, Provider } from '@/api/admin/channelMonitor'
 import type {
   AssociatedMonitorBrief,
   ChannelMonitorTemplate,
   CreateParams,
   UpdateParams,
-} from '~/lib/api/admin/channelMonitorTemplate'
+} from '@/api/admin/channelMonitorTemplate'
 import { FORM_PROVIDERS, normalApiMode } from './monitorForm'
 import {
   emptyRequestDraft,

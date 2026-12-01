@@ -4,7 +4,7 @@ import { Tooltip } from '@astryxdesign/core/Tooltip'
 import type { AccountUsageInfo } from '@/types'
 import { formatCompactNumber } from '@/utils/format'
 import { useI18n } from '~/i18n'
-import { adminAPI } from '~/lib/api/admin'
+import { adminAPI } from '@/api/admin'
 import { UsageProgressBar } from './UsageProgressBar'
 import { useQuotaAction } from './useQuotaAction'
 

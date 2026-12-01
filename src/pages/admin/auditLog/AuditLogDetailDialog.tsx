@@ -11,8 +11,8 @@ import { HStack, VStack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import { Token } from '@astryxdesign/core/Token'
 import { useI18n } from '~/i18n'
-import { adminAPI } from '~/lib/api/admin'
-import type { AuditLog } from '~/lib/api/admin/audit'
+import { adminAPI } from '@/api/admin'
+import type { AuditLog } from '@/api/admin/audit'
 import {
   NO_VALUE,
   auditErrorMessage,

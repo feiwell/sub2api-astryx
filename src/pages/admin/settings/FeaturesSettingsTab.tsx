@@ -36,8 +36,8 @@ import {
   type BatchSetRateRequest,
   type SimpleUser,
   type UpdateAffiliateUserRequest,
-} from '~/lib/api/admin/affiliates'
-import type { SystemSettings } from '~/lib/api/admin/settings'
+} from '@/api/admin/affiliates'
+import type { SystemSettings } from '@/api/admin/settings'
 import { toast } from '~/lib/toast'
 
 interface FeaturesSettingsTabProps {

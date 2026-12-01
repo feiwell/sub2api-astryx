@@ -28,7 +28,7 @@ import {
   PlusIcon,
   SparklesIcon,
 } from '@heroicons/react/24/outline'
-import { adminAPI } from '~/lib/api/admin'
+import { adminAPI } from '@/api/admin'
 import type { Account, AccountListItem, AccountPlatform, AccountType } from '@/types'
 import { listPlatformIds, platformDisplayName } from '@/constants/platformCatalog'
 import { hasLocalQuota } from './accounts/usageRules'

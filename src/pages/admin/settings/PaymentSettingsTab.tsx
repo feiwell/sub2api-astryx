@@ -25,7 +25,7 @@ import {
   type ProviderEnablementConflict,
 } from '~/components/payment/providerEnablement'
 import { useI18n } from '~/i18n'
-import { adminAPI } from '~/lib/api/admin'
+import { adminAPI } from '@/api/admin'
 import { toast } from '~/lib/toast'
 
 type SystemSettings = any

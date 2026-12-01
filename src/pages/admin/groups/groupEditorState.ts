@@ -26,7 +26,7 @@ import {
 } from '@/views/admin/groupModelAllowlist'
 import { createModelAllowlistCandidatesTracker } from '@/views/admin/modelAllowlistCandidates'
 import { normalizeSupportedModelScopesForPlatform } from '@/views/admin/groupsSupportedModelScopes'
-import { adminAPI } from '~/lib/api/admin'
+import { adminAPI } from '@/api/admin'
 
 type TranslateFn = (key: string, params?: Record<string, unknown>) => string
 

@@ -8,7 +8,7 @@ import { NumberInput } from '@astryxdesign/core/NumberInput'
 import { Selector } from '@astryxdesign/core/Selector'
 import { useI18n } from '~/i18n'
 import { toast } from '~/lib/toast'
-import { adminAPI } from '~/lib/api/admin'
+import { adminAPI } from '@/api/admin'
 import type { AdminUser } from '@/types'
 
 interface UserCreateEditDialogProps {

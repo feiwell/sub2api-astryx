@@ -19,7 +19,7 @@ import {
   type OpsAccountAvailabilityStatsResponse,
   type OpsConcurrencyStatsResponse,
   type OpsUserConcurrencyStatsResponse,
-} from '~/lib/api/admin/ops'
+} from '@/api/admin/ops'
 import { OpsCardHeader } from './OpsStatCard'
 import {
   accountRows,

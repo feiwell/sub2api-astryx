@@ -4,7 +4,7 @@ import type {
   ContentModerationConfig,
   ContentModerationRuntimeStatus,
   ModerationMode,
-} from '~/lib/api/admin/riskControl'
+} from '@/api/admin/riskControl'
 import { clampPercent } from './riskFormat'
 import { API_KEY_STATUS_ORDER, type APIKeyStatusValue } from './riskModel'
 

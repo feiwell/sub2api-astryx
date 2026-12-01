@@ -11,7 +11,7 @@ import { EmptyState } from '@astryxdesign/core/EmptyState'
 import { Center } from '@astryxdesign/core/Center'
 import { useI18n } from '~/i18n'
 import { toast } from '~/lib/toast'
-import { adminAPI } from '~/lib/api/admin'
+import { adminAPI } from '@/api/admin'
 import type { AdminUser, ApiKey } from '@/types'
 import { formatDateTime } from '@/utils/format'
 

@@ -22,7 +22,7 @@ const {
   mockWithdraw: vi.fn(),
 }))
 
-vi.mock('~/lib/api/admin', () => ({
+vi.mock('@/api/admin', () => ({
   adminAPI: {
     affiliates: {
       listInviteRecords: mockListInvites,

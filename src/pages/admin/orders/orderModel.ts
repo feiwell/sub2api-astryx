@@ -1,6 +1,6 @@
 import { currencySymbol } from '@/components/payment/currency'
 import type { PaymentOrder } from '@/types/payment'
-import type { RefundResult } from '~/lib/api/admin/payment'
+import type { RefundResult } from '@/api/admin/payment'
 
 /** An order as the management list sends it: the order, plus who placed it. */
 export interface AdminOrder extends PaymentOrder {

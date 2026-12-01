@@ -19,7 +19,7 @@ import {
   Database,
   Download,
 } from 'lucide-react'
-import { adminAPI } from '~/lib/api/admin'
+import { adminAPI } from '@/api/admin'
 type SystemSettings = any
 import { Page } from '~/components/common/Page'
 import { useI18n } from '~/i18n'

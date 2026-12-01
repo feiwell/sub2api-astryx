@@ -16,7 +16,7 @@ import { extractApiErrorMessage } from '@/utils/apiError'
 import { maskApiKey } from '@/utils/maskApiKey'
 import { useGroupOptions } from '~/components/keys/groupOptions'
 import { t as translate, useI18n } from '~/i18n'
-import type { Provider } from '~/lib/api/admin/channelMonitor'
+import type { Provider } from '@/api/admin/channelMonitor'
 import { keysFor, usableKeys } from './monitorKeys'
 
 // As many keys as are read; an administrator checking the site itself rarely has more.

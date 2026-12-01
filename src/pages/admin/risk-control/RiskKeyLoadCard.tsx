@@ -6,7 +6,7 @@ import { Table, pixel, proportional, type TableColumn } from '@astryxdesign/core
 import { Text } from '@astryxdesign/core/Text'
 import { Token } from '@astryxdesign/core/Token'
 import { useI18n } from '~/i18n'
-import type { ContentModerationAPIKeyLoad, ContentModerationRuntimeStatus } from '~/lib/api/admin/riskControl'
+import type { ContentModerationAPIKeyLoad, ContentModerationRuntimeStatus } from '@/api/admin/riskControl'
 import { formatCount, formatMs } from './riskFormat'
 import { apiKeyStatusColor, apiKeyStatusLabelKey } from './riskModel'
 import { busiestKeyTotal, sortedKeyLoads } from './riskStatus'

@@ -1,4 +1,4 @@
-import type { AlertRule, MetricType, Operator } from '~/lib/api/admin/ops'
+import type { AlertRule, MetricType, Operator } from '@/api/admin/ops'
 
 export type AlertMetricScope = 'system' | 'group' | 'account'
 

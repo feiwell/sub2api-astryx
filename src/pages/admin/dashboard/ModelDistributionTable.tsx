@@ -8,7 +8,7 @@ import { Table, proportional, useTableRowExpansion, type TableColumn } from '@as
 import { Text } from '@astryxdesign/core/Text'
 import type { DateRange } from '@astryxdesign/core/Calendar'
 import type { ModelStat, UserBreakdownItem } from '@/types'
-import { getUserBreakdown } from '~/lib/api/admin/dashboard'
+import { getUserBreakdown } from '@/api/admin/dashboard'
 import { useI18n } from '~/i18n'
 import { formatCost, formatNumber, formatTokens, toFiniteNumber } from './format'
 

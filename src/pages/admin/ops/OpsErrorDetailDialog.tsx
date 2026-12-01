@@ -17,7 +17,7 @@ import { ArrowLeftIcon, ChevronDownIcon, ChevronRightIcon } from '@heroicons/rea
 import { formatDateTime } from '@/utils/format'
 import { resolveUpstreamPayload } from '@/views/admin/ops/utils/errorDetailResponse'
 import { useI18n } from '~/i18n'
-import { opsAPI, type OpsErrorDetail } from '~/lib/api/admin/ops'
+import { opsAPI, type OpsErrorDetail } from '@/api/admin/ops'
 import {
   displayModel,
   hasModelMapping,

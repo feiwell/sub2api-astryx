@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { ContentModerationAPIKeyStatus, ContentModerationConfig } from '~/lib/api/admin/riskControl'
+import type { ContentModerationAPIKeyStatus, ContentModerationConfig } from '@/api/admin/riskControl'
 import {
   ENGINE_DEFAULTS,
   RISK_THRESHOLD_CATEGORIES,

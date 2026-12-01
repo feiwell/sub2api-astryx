@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { ChannelMonitor } from '~/lib/api/admin/channelMonitor'
-import type { ChannelMonitorTemplate } from '~/lib/api/admin/channelMonitorTemplate'
+import type { ChannelMonitor } from '@/api/admin/channelMonitor'
+import type { ChannelMonitorTemplate } from '@/api/admin/channelMonitorTemplate'
 import {
   createMonitorRequest,
   defaultIntervalSeconds,

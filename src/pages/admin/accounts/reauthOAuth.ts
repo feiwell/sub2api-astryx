@@ -4,9 +4,9 @@
  * useAntigravityOAuth / useGrokOAuth) and OAuthAuthorizationFlow.vue: token →
  * credentials/extra builders, the callback-URL parser and i18n key routing.
  */
-import type { AntigravityTokenInfo } from '~/lib/api/admin/antigravity'
-import type { GeminiTokenInfo } from '~/lib/api/admin/gemini'
-import type { GrokTokenInfo } from '~/lib/api/admin/grok'
+import type { AntigravityTokenInfo } from '@/api/admin/antigravity'
+import type { GeminiTokenInfo } from '@/api/admin/gemini'
+import type { GrokTokenInfo } from '@/api/admin/grok'
 
 export type ReAuthPlatform = 'anthropic' | 'openai' | 'gemini' | 'antigravity' | 'grok'
 export type AddMethod = 'oauth' | 'setup-token'

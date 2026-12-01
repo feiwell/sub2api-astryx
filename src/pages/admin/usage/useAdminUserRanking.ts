@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { UserBreakdownParams } from '@/api/admin/dashboard'
 import type { UserBreakdownItem } from '@/types'
 import { useLoadWhileShown } from '~/components/usage/useLoadWhileShown'
-import { getUserBreakdown } from '~/lib/api/admin/dashboard'
+import { getUserBreakdown } from '@/api/admin/dashboard'
 import { buildUserRankingParams, type AdminUsageFilters, type RankingSortKey } from './adminUsageQuery'
 
 /** How many users a ranking can run to. */

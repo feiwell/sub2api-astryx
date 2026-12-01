@@ -5,8 +5,8 @@ import releaseNotes from '../../../../public/release-notes.json'
 
 const language = vi.hoisted(() => ({ locale: 'en' }))
 const api = vi.hoisted(() => ({ status: vi.fn(), apply: vi.fn(), checkUpdates: vi.fn() }))
-vi.mock('~/lib/api/admin/uiUpdate', () => ({ uiUpdateAPI: api }))
-vi.mock('~/lib/api/admin/system', () => ({ systemAPI: api }))
+vi.mock('@/api/admin/uiUpdate', () => ({ uiUpdateAPI: api }))
+vi.mock('@/api/admin/system', () => ({ systemAPI: api }))
 vi.mock('~/i18n', () => {
   const t = (key: string) => key
   return { useI18n: () => ({ t, locale: language.locale }) }

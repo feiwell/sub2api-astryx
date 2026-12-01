@@ -19,7 +19,7 @@ import {
   providerLabel,
 } from '~/components/monitor/monitorText'
 import { useI18n } from '~/i18n'
-import type { ChannelMonitor, ExtraModelStatus } from '~/lib/api/admin/channelMonitor'
+import type { ChannelMonitor, ExtraModelStatus } from '@/api/admin/channelMonitor'
 import { MonitorStatusBadge } from './MonitorStatusBadge'
 import { extraModelsOf } from './monitorQuery'
 import type { MonitorActions } from './useMonitorActions'

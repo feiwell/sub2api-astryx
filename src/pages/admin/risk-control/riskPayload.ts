@@ -4,7 +4,7 @@ import type {
   TestContentModerationAPIKeysPayload,
   UpdateContentModerationConfig,
   UpdateModerationEngineConfig,
-} from '~/lib/api/admin/riskControl'
+} from '@/api/admin/riskControl'
 import { clampPercent } from './riskFormat'
 import {
   ENGINES,

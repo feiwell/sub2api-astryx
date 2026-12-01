@@ -10,7 +10,7 @@ import { TextArea } from '@astryxdesign/core/TextArea'
 import { TextInput } from '@astryxdesign/core/TextInput'
 import { PlusIcon, XMarkIcon } from '@heroicons/react/24/outline'
 import { useI18n } from '~/i18n'
-import type { APIMode, BodyOverrideMode, Provider } from '~/lib/api/admin/channelMonitor'
+import type { APIMode, BodyOverrideMode, Provider } from '@/api/admin/channelMonitor'
 import {
   bodyPlaceholder,
   invalidHeaderName,

@@ -20,7 +20,7 @@ import {
   type OpsOpenAITokenStatsItem,
   type OpsOpenAITokenStatsResponse,
   type OpsOpenAITokenStatsTimeRange,
-} from '~/lib/api/admin/ops'
+} from '@/api/admin/ops'
 import { OpsFacts } from './OpsStatCard'
 import { errorCode, errorMessage } from './errors'
 

@@ -7,7 +7,7 @@ import { TextInput } from '@astryxdesign/core/TextInput'
 import { HStack, VStack } from '@astryxdesign/core/Stack'
 import type { OllamaCloudUsageState } from '@/types'
 import { extractApiErrorMessage } from '@/utils/apiError'
-import { adminAPI } from '~/lib/api/admin'
+import { adminAPI } from '@/api/admin'
 import { useI18n } from '~/i18n'
 import { toast } from '~/lib/toast'
 

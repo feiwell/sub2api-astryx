@@ -4,7 +4,7 @@ import type {
   ContentModerationModelFilterType,
   ModerationEngine,
   ModerationMode,
-} from '~/lib/api/admin/riskControl'
+} from '@/api/admin/riskControl'
 
 export type APIKeyStatusValue = ContentModerationAPIKeyStatus['status']
 

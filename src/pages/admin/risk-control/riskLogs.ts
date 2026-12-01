@@ -1,4 +1,4 @@
-import type { ContentModerationLog, ListContentModerationLogsParams } from '~/lib/api/admin/riskControl'
+import type { ContentModerationLog, ListContentModerationLogsParams } from '@/api/admin/riskControl'
 import { formatMs, formatScore } from './riskFormat'
 import { engineLabel } from './riskModel'
 

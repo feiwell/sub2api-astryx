@@ -3,7 +3,7 @@ import { AlertDialog } from '@astryxdesign/core/AlertDialog'
 import type { SubscriptionPlan } from '@/types/payment'
 import { extractI18nErrorMessage } from '@/utils/apiError'
 import { useI18n } from '~/i18n'
-import { adminAPI } from '~/lib/api/admin'
+import { adminAPI } from '@/api/admin'
 import { toast } from '~/lib/toast'
 
 /**

@@ -35,7 +35,7 @@ import {
   Pencil,
   Plus,
 } from 'lucide-react'
-import { adminAPI } from '~/lib/api/admin'
+import { adminAPI } from '@/api/admin'
 import type { AdminGroup, AdminUser, UserAttributeDefinition } from '@/types'
 import { formatDateTime } from '@/utils/format'
 import { Page } from '~/components/common/Page'

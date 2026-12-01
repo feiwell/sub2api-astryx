@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { ModerationEngine } from '~/lib/api/admin/riskControl'
+import type { ModerationEngine } from '@/api/admin/riskControl'
 import { RISK_THRESHOLD_CATEGORIES, engineDraftFromConfig, withEngine, type EngineDraft, type RiskDraft } from './riskForm'
 import {
   engineProfilePayload,

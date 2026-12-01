@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { getConfiguredTablePageSizeOptions, normalizeTablePageSize } from '@/utils/tablePreferences'
 import { useLoadWhileShown } from '~/components/usage/useLoadWhileShown'
-import { opsAPI, type OpsErrorListQueryParams, type OpsErrorLog } from '~/lib/api/admin/ops'
+import { opsAPI, type OpsErrorListQueryParams, type OpsErrorLog } from '@/api/admin/ops'
 import { NEWEST_FIRST, nextSort, type UsageSort } from '~/pages/user/usage/usageQuery'
 import { buildAdminErrorParams, type AdminUsageFilters } from './adminUsageQuery'
 

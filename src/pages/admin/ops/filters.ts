@@ -1,4 +1,4 @@
-import type { OpsQueryMode } from '~/lib/api/admin/ops'
+import type { OpsQueryMode } from '@/api/admin/ops'
 
 export type OpsPresetTimeRange = '5m' | '30m' | '1h' | '6h' | '24h'
 export type OpsTimeRange = OpsPresetTimeRange | 'custom'

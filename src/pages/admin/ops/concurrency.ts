@@ -7,7 +7,7 @@ import type {
   PlatformAvailability,
   PlatformConcurrencyInfo,
   UserConcurrencyInfo,
-} from '~/lib/api/admin/ops'
+} from '@/api/admin/ops'
 import type { OpsTone } from './health'
 
 export type ConcurrencyDimension = 'platform' | 'group' | 'account' | 'user'

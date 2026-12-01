@@ -39,7 +39,7 @@ import {
   TrashIcon,
   DocumentDuplicateIcon,
 } from '@heroicons/react/24/outline'
-import { adminAPI } from '~/lib/api/admin'
+import { adminAPI } from '@/api/admin'
 import type { AdminGroup, CreateGroupRequest, GroupPlatform, UpdateGroupRequest } from '@/types'
 import { extractApiErrorMessage } from '@/utils/apiError'
 import { Page } from '~/components/common/Page'

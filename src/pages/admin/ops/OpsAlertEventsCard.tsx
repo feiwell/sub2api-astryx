@@ -20,7 +20,7 @@ import { Text } from '@astryxdesign/core/Text'
 import { ArrowPathIcon } from '@heroicons/react/24/outline'
 import { formatDateTime } from '@/views/admin/ops/utils/opsFormatters'
 import { useI18n } from '~/i18n'
-import { opsAPI, type AlertEvent, type AlertEventsQuery } from '~/lib/api/admin/ops'
+import { opsAPI, type AlertEvent, type AlertEventsQuery } from '@/api/admin/ops'
 import { toast } from '~/lib/toast'
 import { OpsAlertEventDialog } from './OpsAlertEventDialog'
 import {

@@ -8,7 +8,7 @@ import { Switch } from '@astryxdesign/core/Switch'
 import { Text } from '@astryxdesign/core/Text'
 import { useI18n } from '~/i18n'
 import { toast } from '~/lib/toast'
-import { adminAPI } from '~/lib/api/admin'
+import { adminAPI } from '@/api/admin'
 
 interface UserBulkEditDialogProps {
   isOpen: boolean

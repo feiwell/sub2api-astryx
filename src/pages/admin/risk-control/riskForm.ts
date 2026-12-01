@@ -5,7 +5,7 @@ import type {
   KeywordBlockingMode,
   ModerationEngine,
   ModerationMode,
-} from '~/lib/api/admin/riskControl'
+} from '@/api/admin/riskControl'
 import { clampPercent } from './riskFormat'
 import { normalizeModelFilter, normalizeModelFilterType } from './riskModel'
 

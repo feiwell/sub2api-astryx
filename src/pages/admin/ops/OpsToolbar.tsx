@@ -16,7 +16,7 @@ import {
 } from '@heroicons/react/24/outline'
 import { listPlatforms } from '@/constants/platformCatalog'
 import { useI18n } from '~/i18n'
-import { adminAPI } from '~/lib/api/admin'
+import { adminAPI } from '@/api/admin'
 import {
   OPS_PRESET_TIME_RANGES,
   formatCustomRange,

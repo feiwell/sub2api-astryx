@@ -5,7 +5,7 @@ import { mockToast } from '~/test/mocks'
 import { AdminSettingsPage } from './AdminSettingsPage'
 
 const { getSettings, updateSettings } = vi.hoisted(() => ({ getSettings: vi.fn(), updateSettings: vi.fn() }))
-vi.mock('~/lib/api/admin', () => ({ adminAPI: { settings: { getSettings, updateSettings } } }))
+vi.mock('@/api/admin', () => ({ adminAPI: { settings: { getSettings, updateSettings } } }))
 vi.mock('~/i18n', async () => ({ useI18n: (await import('~/test/mocks')).mockUseI18n }))
 vi.mock('~/lib/toast', async () => ({ toast: (await import('~/test/mocks')).mockToast }))
 

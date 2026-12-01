@@ -8,7 +8,7 @@ import { Text } from '@astryxdesign/core/Text'
 import { MonitorQuota } from '~/components/monitor/MonitorQuota'
 import { formatLatencyMs, formatMonitorModel } from '~/components/monitor/monitorText'
 import { useI18n } from '~/i18n'
-import type { CheckResult } from '~/lib/api/admin/channelMonitor'
+import type { CheckResult } from '@/api/admin/channelMonitor'
 import { MonitorStatusBadge } from './MonitorStatusBadge'
 
 /**

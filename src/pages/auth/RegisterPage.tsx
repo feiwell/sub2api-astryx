@@ -15,7 +15,7 @@ import {
   validatePromoCode,
   type OAuthLoginStart,
 } from '@/api/auth'
-import { validateInvitationCode } from '~/lib/api/invitation'
+import { validateInvitationCode } from '@/api/invitation'
 import type { PublicSettings, RegisterRequest } from '@/types'
 import { extractI18nErrorMessage } from '@/utils/apiError'
 import { AuthLayout } from '~/layouts/AuthLayout'

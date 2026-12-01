@@ -1,6 +1,6 @@
 import { Line } from 'react-chartjs-2'
 import { useI18n } from '~/i18n'
-import type { OpsThroughputTrendResponse } from '~/lib/api/admin/ops'
+import type { OpsThroughputTrendResponse } from '@/api/admin/ops'
 import { OpsChartCard } from './OpsChartCard'
 import { bucketLabel, lineOptions, lineSeries, sumOf } from './opsChart'
 import type { OpsPanel } from './useOpsDashboardData'

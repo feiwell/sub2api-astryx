@@ -17,8 +17,8 @@ import type {
   CreateParams,
   Provider,
   UpdateParams,
-} from '~/lib/api/admin/channelMonitor'
-import type { ChannelMonitorTemplate } from '~/lib/api/admin/channelMonitorTemplate'
+} from '@/api/admin/channelMonitor'
+import type { ChannelMonitorTemplate } from '@/api/admin/channelMonitorTemplate'
 import {
   emptyRequestDraft,
   requestDraftOf,

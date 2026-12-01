@@ -11,7 +11,7 @@ import type {
   PromptProbeResult,
 } from '@/features/prompt-audit/types'
 import { buildUpdateRequest, eventFilterPayload, eventQueryParams } from '@/features/prompt-audit/viewModel'
-import { apiClient } from '~/lib/api/client'
+import { apiClient } from '@/api/client'
 
 const BASE = '/admin/prompt-audit'
 

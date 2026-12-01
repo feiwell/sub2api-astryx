@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { UsageCleanupTask } from '@/api/admin/usage'
 import { useI18n } from '~/i18n'
-import { adminAPI } from '~/lib/api/admin'
+import { adminAPI } from '@/api/admin'
 import { toast } from '~/lib/toast'
 import { pollWhileVisible } from '~/lib/visiblePolling'
 

@@ -7,7 +7,7 @@ import {
   type OpsErrorTrendResponse,
   type OpsLatencyHistogramResponse,
   type OpsThroughputTrendResponse,
-} from '~/lib/api/admin/ops'
+} from '@/api/admin/ops'
 import { toast } from '~/lib/toast'
 import { errorCode, errorMessage } from './errors'
 import { buildOpsApiParams, type OpsCustomRange, type OpsFilters } from './filters'

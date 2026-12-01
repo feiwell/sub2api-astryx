@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
-import type { OpenAIQuotaUsage } from '~/lib/api/admin/accounts'
-import type { ClaudeResetCredits } from '~/lib/api/admin/claudeResetCredits'
+import type { OpenAIQuotaUsage } from '@/api/admin/accounts'
+import type { ClaudeResetCredits } from '@/api/admin/claudeResetCredits'
 import { extractApiErrorMessage } from '@/utils/apiError'
 import { t } from '~/i18n'
 

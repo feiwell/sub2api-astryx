@@ -8,7 +8,7 @@ import { setLocale, t } from '~/i18n'
 import { AdminChannelsPage } from './AdminChannelsPage'
 
 const api = vi.hoisted(() => ({ channels: { list: vi.fn(), update: vi.fn(), create: vi.fn() }, groups: { getAll: vi.fn() }, settings: { getWebSearchEmulationConfig: vi.fn() } }))
-vi.mock('~/lib/api/admin', () => ({ adminAPI: api }))
+vi.mock('@/api/admin', () => ({ adminAPI: api }))
 const channel = { id: 7, name: 'Example channel', status: 'active', group_ids: [1], created_at: '2026-11-29', features_config: { expose_response_model: true, other_feature: { enabled: true } }, model_pricing: [{ platform: 'openai', models: ['example'], billing_mode: 'token', ultrafast_multiplier: 2.75 }] }
 beforeAll(() => setLocale('en'))
 beforeEach(() => {

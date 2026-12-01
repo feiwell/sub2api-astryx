@@ -10,7 +10,7 @@ import { TextInput } from '@astryxdesign/core/TextInput'
 import { TrashIcon } from '@heroicons/react/24/outline'
 import { totpAPI } from '@/api/totp'
 import { useI18n } from '~/i18n'
-import { adminAPI } from '~/lib/api/admin'
+import { adminAPI } from '@/api/admin'
 import { toast } from '~/lib/toast'
 import { auditErrorMessage } from './auditText'
 

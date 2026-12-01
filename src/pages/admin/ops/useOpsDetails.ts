@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from 'react'
-import type { OpsRequestDetailsKind, OpsRequestDetailsSort } from '~/lib/api/admin/ops'
+import type { OpsRequestDetailsKind, OpsRequestDetailsSort } from '@/api/admin/ops'
 import type { OpsErrorKind } from './errorLog'
 
 /** What a "details" button asks the request list for. */

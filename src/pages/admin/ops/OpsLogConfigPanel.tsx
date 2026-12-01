@@ -10,7 +10,7 @@ import { Spinner } from '@astryxdesign/core/Spinner'
 import { HStack, VStack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import { useI18n } from '~/i18n'
-import { opsAPI } from '~/lib/api/admin/ops'
+import { opsAPI } from '@/api/admin/ops'
 import { toast } from '~/lib/toast'
 import { errorMessage } from './errors'
 import {

@@ -1,5 +1,5 @@
 import { DEFAULT_GROK_MODEL } from '@/constants/channelMonitor'
-import type { APIMode, BodyOverrideMode, Provider } from '~/lib/api/admin/channelMonitor'
+import type { APIMode, BodyOverrideMode, Provider } from '@/api/admin/channelMonitor'
 
 /** One custom header while it is typed in. */
 export interface HeaderRow {

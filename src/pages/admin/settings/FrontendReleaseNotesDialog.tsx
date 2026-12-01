@@ -3,7 +3,7 @@ import { Divider } from '@astryxdesign/core/Divider'
 import { Layout, LayoutContent } from '@astryxdesign/core/Layout'
 import { VStack, HStack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
-import type { UiUpdateStatus } from '~/lib/api/admin/uiUpdate'
+import type { UiUpdateStatus } from '@/api/admin/uiUpdate'
 import { useI18n } from '~/i18n'
 
 interface Props {

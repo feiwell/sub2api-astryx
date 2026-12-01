@@ -1,4 +1,4 @@
-import type { OpsErrorLog } from '~/lib/api/admin/ops'
+import type { OpsErrorLog } from '@/api/admin/ops'
 
 /** The two error lists of the ops page: errors answered to clients, and errors the upstream accounts answered with. */
 export type OpsErrorKind = 'request' | 'upstream'

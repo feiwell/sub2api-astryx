@@ -14,7 +14,7 @@ import type { PromptAuditDraft } from '@/features/prompt-audit/types'
 import { SCANNER_CATALOG } from '@/features/prompt-audit/viewModel'
 import type { AdminGroup } from '@/types'
 import { useI18n } from '~/i18n'
-import { getAllIncludingInactive } from '~/lib/api/admin/groups'
+import { getAllIncludingInactive } from '@/api/admin/groups'
 import { entryErrorStatus, type ConfigProblem, type PolicyNumberErrors, type PolicyNumberField } from './configText'
 import { auditErrorMessage, categoryLabel } from './eventText'
 

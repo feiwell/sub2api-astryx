@@ -12,8 +12,8 @@ import { Banner } from '@astryxdesign/core/Banner'
 import { Spinner } from '@astryxdesign/core/Spinner'
 import { Icon } from '@astryxdesign/core/Icon'
 import { List, ListItem } from '@astryxdesign/core/List'
-import { adminAPI } from '~/lib/api/admin'
-import type { AffiliateWithdrawResult, SimpleUser } from '~/lib/api/admin/affiliates'
+import { adminAPI } from '@/api/admin'
+import type { AffiliateWithdrawResult, SimpleUser } from '@/api/admin/affiliates'
 import { extractApiErrorCode, extractI18nErrorMessage } from '@/utils/apiError'
 import {
   completeAffiliateWithdrawOperation,

@@ -8,7 +8,7 @@ import { Spinner } from '@astryxdesign/core/Spinner'
 import { VStack } from '@astryxdesign/core/Stack'
 import { TokenTrendChart } from '~/components/charts/TokenTrendChart'
 import { useI18n } from '~/i18n'
-import { getUserBreakdown } from '~/lib/api/admin/dashboard'
+import { getUserBreakdown } from '@/api/admin/dashboard'
 import { AdminDistributionCard } from './AdminDistributionCard'
 import {
   buildUserBreakdownParams,

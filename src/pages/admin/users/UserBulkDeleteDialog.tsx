@@ -6,7 +6,7 @@ import { Button } from '@astryxdesign/core/Button'
 import { Text } from '@astryxdesign/core/Text'
 import { useI18n } from '~/i18n'
 import { toast } from '~/lib/toast'
-import { adminAPI } from '~/lib/api/admin'
+import { adminAPI } from '@/api/admin'
 
 interface UserBulkDeleteDialogProps {
   isOpen: boolean
