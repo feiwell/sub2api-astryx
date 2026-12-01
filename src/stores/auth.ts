@@ -5,6 +5,7 @@
  */
 import { create } from 'zustand'
 import { authAPI, isTotp2FARequired, type LoginResponse } from '@/api/auth'
+import { clearCachedLists } from '@/api/lookupCache'
 import { passkeyAPI } from '@/api/passkey'
 import type { User, LoginRequest, RegisterRequest, AuthResponse, ActionCaptchaRequestProof } from '@/types'
 import { pollWhileVisible } from '~/lib/visiblePolling'
@@ -136,6 +137,7 @@ export const useAuthStore = create<AuthState>((set, get) => {
   function clearAuth(options?: { preservePendingAuthSession?: boolean }) {
     stopAutoRefresh()
     stopTokenRefresh()
+    clearCachedLists()
     localStorage.removeItem(AUTH_TOKEN_KEY)
     localStorage.removeItem(AUTH_USER_KEY)
     localStorage.removeItem(REFRESH_TOKEN_KEY)

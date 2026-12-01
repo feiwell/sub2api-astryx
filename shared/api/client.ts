@@ -13,6 +13,7 @@ import {
   shouldMarkAdminUIRequest,
   shouldMarkUserUIRequest,
 } from './adminUIRequest'
+import { invalidateCachedLists } from './lookupCache'
 import { refreshAuthTokens } from './tokenRefresh'
 import { getAPIBaseURL } from './url'
 export { buildApiUrl, buildGatewayUrl } from './url'
@@ -52,12 +53,10 @@ apiClient.interceptors.request.use(
       config.headers['Accept-Language'] = getLocale()
     }
 
-    // Attach timezone for all GET requests (backend may use it for default date ranges)
+    // Attach timezone for all GET requests (backend may use it for default date ranges).
+    // A new object, so the caller's params are left as they passed them.
     if (config.method === 'get') {
-      if (!config.params) {
-        config.params = {}
-      }
-      config.params.timezone = getUserTimezone()
+      config.params = { ...config.params, timezone: getUserTimezone() }
     }
 
     if (config.headers) {
@@ -85,6 +84,27 @@ const parseRetryAfterSeconds = (headers: unknown): number | undefined => {
   if (typeof raw !== 'string' || !/^\d+$/.test(raw.trim())) return undefined
   return Number(raw.trim())
 }
+
+// A write can change the lists lookupCache.ts holds. Drop them when it is sent and again when it
+// settles, so a list read while the write was in flight is not kept. Registered ahead of the
+// interceptor below, which replaces errors with plain objects that carry no request config.
+function settleWrite(config: InternalAxiosRequestConfig | undefined) {
+  if (config?.method && config.method !== 'get') invalidateCachedLists(String(config.url || ''))
+}
+apiClient.interceptors.request.use((config) => {
+  settleWrite(config)
+  return config
+})
+apiClient.interceptors.response.use(
+  (response) => {
+    settleWrite(response.config)
+    return response
+  },
+  (error: AxiosError) => {
+    settleWrite(error.config)
+    return Promise.reject(error)
+  },
+)
 
 apiClient.interceptors.response.use(
   (response: AxiosResponse) => {

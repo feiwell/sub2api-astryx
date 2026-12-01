@@ -1,6 +1,7 @@
 import '@testing-library/jest-dom/vitest'
 import { cleanup } from '@testing-library/react'
 import { afterEach, vi } from 'vitest'
+import { clearCachedLists } from '@/api/lookupCache'
 
 // Cleanup after each test
 afterEach(() => {
@@ -8,6 +9,8 @@ afterEach(() => {
   vi.clearAllMocks()
   localStorage.clear()
   sessionStorage.clear()
+  // Admin lookup lists are cached for 30s; each test stubs its own.
+  clearCachedLists()
 })
 
 // Mock window.matchMedia

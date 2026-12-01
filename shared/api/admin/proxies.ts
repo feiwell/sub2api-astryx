@@ -4,6 +4,7 @@
  */
 
 import { apiClient } from '../client'
+import { cachedList } from '../lookupCache'
 import type {
   Proxy,
   ProxyAccountSummary,
@@ -58,10 +59,12 @@ export async function list(
  * Get all active proxies (without pagination)
  * @returns List of all active proxies
  */
-export async function getAll(): Promise<Proxy[]> {
-  const { data } = await apiClient.get<Proxy[]>('/admin/proxies/all')
-  assertProxyArray(data)
-  return data
+export function getAll(): Promise<Proxy[]> {
+  return cachedList('/admin/proxies/all', async () => {
+    const { data } = await apiClient.get<Proxy[]>('/admin/proxies/all')
+    assertProxyArray(data)
+    return data
+  })
 }
 
 /**

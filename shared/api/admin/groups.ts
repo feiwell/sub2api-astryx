@@ -4,6 +4,7 @@
  */
 
 import { apiClient } from '../client'
+import { cachedList } from '../lookupCache'
 import type {
   AdminGroup,
   GroupPlatform,
@@ -59,22 +60,26 @@ export async function list(
  * @param platform - Optional platform filter
  * @returns List of all active groups
  */
-export async function getAll(platform?: GroupPlatform): Promise<AdminGroup[]> {
-  const { data } = await apiClient.get<AdminGroup[]>('/admin/groups/all', {
-    params: platform ? { platform } : undefined
+export function getAll(platform?: GroupPlatform): Promise<AdminGroup[]> {
+  return cachedList(`/admin/groups/all?platform=${platform ?? ''}`, async () => {
+    const { data } = await apiClient.get<AdminGroup[]>('/admin/groups/all', {
+      params: platform ? { platform } : undefined
+    })
+    return data
   })
-  return data
 }
 
 /**
  * Get ALL groups including disabled ones — used by the API Key group filter so
  * that admins can filter users whose keys are still bound to a now-disabled group.
  */
-export async function getAllIncludingInactive(): Promise<AdminGroup[]> {
-  const { data } = await apiClient.get<AdminGroup[]>('/admin/groups/all', {
-    params: { include_inactive: true }
+export function getAllIncludingInactive(): Promise<AdminGroup[]> {
+  return cachedList('/admin/groups/all?include_inactive=true', async () => {
+    const { data } = await apiClient.get<AdminGroup[]>('/admin/groups/all', {
+      params: { include_inactive: true }
+    })
+    return data
   })
-  return data
 }
 
 /**
