@@ -29,21 +29,21 @@ import { TextInput } from '@astryxdesign/core/TextInput'
 import { Tooltip } from '@astryxdesign/core/Tooltip'
 import { useMediaQuery } from '@astryxdesign/core/hooks'
 import {
-  Ban,
-  Check,
-  CircleAlert,
-  CircleCheck,
-  Copy,
-  KeyRound,
-  Plus,
-  RefreshCw,
-  RotateCw,
-  Search,
-  ShieldCheck,
-  SlidersHorizontal,
-  Terminal,
-  Upload,
-} from 'lucide-react'
+  NoSymbolIcon as Ban,
+  CheckIcon as Check,
+  ExclamationCircleIcon as CircleAlert,
+  CheckCircleIcon as CircleCheck,
+  ClipboardDocumentIcon as Copy,
+  KeyIcon as KeyRound,
+  PlusIcon as Plus,
+  ArrowPathIcon as RefreshCw,
+  ArrowPathIcon as RotateCw,
+  MagnifyingGlassIcon as Search,
+  ShieldCheckIcon as ShieldCheck,
+  AdjustmentsHorizontalIcon as SlidersHorizontal,
+  CommandLineIcon as Terminal,
+  ArrowUpTrayIcon as Upload,
+} from '@heroicons/react/24/outline'
 import { authAPI, keysAPI, usageAPI, userGroupsAPI } from '@/api'
 import type { BatchApiKeyUsageStats } from '@/api/usage'
 import { getPersistedPageSize, setPersistedPageSize } from '@/composables/usePersistedPageSize'

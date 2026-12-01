@@ -8,17 +8,17 @@ import { Layout, LayoutContent } from '@astryxdesign/core/Layout'
 import { TabList, Tab } from '@astryxdesign/core/TabList'
 import { Icon } from '@astryxdesign/core/Icon'
 import {
-  Home,
-  FileText,
-  Zap,
-  Shield,
-  Users,
-  Server,
-  CreditCard,
-  Mail,
-  Database,
-  Download,
-} from 'lucide-react'
+  HomeIcon as Home,
+  DocumentTextIcon as FileText,
+  BoltIcon as Zap,
+  ShieldCheckIcon as Shield,
+  UsersIcon as Users,
+  ServerIcon as Server,
+  CreditCardIcon as CreditCard,
+  EnvelopeIcon as Mail,
+  CircleStackIcon as Database,
+  ArrowDownTrayIcon as Download,
+} from '@heroicons/react/24/outline'
 import { adminAPI } from '@/api/admin'
 type SystemSettings = any
 import { Page } from '~/components/common/Page'

@@ -8,13 +8,13 @@ import { Badge } from '@astryxdesign/core/Badge'
 import { Icon } from '@astryxdesign/core/Icon'
 import { FrontendReleaseNotesDialog } from './FrontendReleaseNotesDialog'
 import {
-  RefreshCw,
-  Download,
-  RotateCcw,
-  AlertTriangle,
-  ServerCog,
-  FileText,
-} from 'lucide-react'
+  ArrowPathIcon as RefreshCw,
+  ArrowDownTrayIcon as Download,
+  ArrowPathRoundedSquareIcon as RotateCcw,
+  ExclamationTriangleIcon as AlertTriangle,
+  ServerStackIcon as ServerCog,
+  DocumentTextIcon as FileText,
+} from '@heroicons/react/24/outline'
 import {
   systemAPI,
   type VersionInfo,

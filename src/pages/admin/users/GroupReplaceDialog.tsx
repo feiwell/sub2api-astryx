@@ -8,7 +8,10 @@ import { RadioList, RadioListItem } from '@astryxdesign/core/RadioList'
 import { Text } from '@astryxdesign/core/Text'
 import { Center } from '@astryxdesign/core/Center'
 import { HStack, StackItem, VStack } from '@astryxdesign/core/Stack'
-import { ArrowRight, Shield } from 'lucide-react'
+import {
+  ArrowRightIcon as ArrowRight,
+  ShieldCheckIcon as Shield,
+} from '@heroicons/react/24/outline'
 import type { AdminGroup, AdminUser } from '@/types'
 import { extractApiErrorMessage } from '@/utils/apiError'
 import { adminAPI } from '@/api/admin'

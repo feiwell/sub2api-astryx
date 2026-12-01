@@ -32,16 +32,16 @@ import { Center } from '@astryxdesign/core/Center'
 import { Layout, LayoutContent, LayoutFooter } from '@astryxdesign/core/Layout'
 import { Section } from '@astryxdesign/core/Section'
 import {
-  RefreshCw,
-  Plus,
-  Calendar,
-  XCircle,
-  CalendarClock,
-  RotateCcw,
-  Undo2,
-  CircleHelp,
-  ArrowRight,
-} from 'lucide-react'
+  ArrowPathIcon as RefreshCw,
+  PlusIcon as Plus,
+  CalendarIcon as Calendar,
+  XCircleIcon as XCircle,
+  CalendarDaysIcon as CalendarClock,
+  ArrowPathRoundedSquareIcon as RotateCcw,
+  ArrowUturnLeftIcon as Undo2,
+  QuestionMarkCircleIcon as CircleHelp,
+  ArrowRightIcon as ArrowRight,
+} from '@heroicons/react/24/outline'
 import type { UserSubscription } from '@/types'
 import type { SubscriptionBulkAction, SubscriptionBulkActionResult } from '@/api/admin/subscriptions'
 import {

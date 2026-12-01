@@ -8,7 +8,10 @@ import { Selector } from '@astryxdesign/core/Selector'
 import { Button } from '@astryxdesign/core/Button'
 import { Icon } from '@astryxdesign/core/Icon'
 import { Table, pixel, type TableColumn } from '@astryxdesign/core/Table'
-import { Minus, Plus } from 'lucide-react'
+import {
+  MinusIcon as Minus,
+  PlusIcon as Plus,
+} from '@heroicons/react/24/outline'
 import { Card } from '@astryxdesign/core/Card'
 import { Spinner } from '@astryxdesign/core/Spinner'
 import { EmptyState } from '@astryxdesign/core/EmptyState'

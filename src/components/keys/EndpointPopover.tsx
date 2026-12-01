@@ -6,7 +6,11 @@ import { Icon } from '@astryxdesign/core/Icon'
 import { IconButton } from '@astryxdesign/core/IconButton'
 import { HStack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
-import { Check, Copy, Zap } from 'lucide-react'
+import {
+  CheckIcon as Check,
+  ClipboardDocumentIcon as Copy,
+  BoltIcon as Zap,
+} from '@heroicons/react/24/outline'
 import type { CustomEndpoint } from '@/types'
 import { useI18n } from '~/i18n'
 import { copyToClipboard } from '~/lib/clipboard'

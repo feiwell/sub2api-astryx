@@ -22,19 +22,6 @@ import { Section } from '@astryxdesign/core/Section'
 import { MoreMenu } from '@astryxdesign/core/MoreMenu'
 import { CheckboxInput } from '@astryxdesign/core/CheckboxInput'
 import type { ISODateString } from '@astryxdesign/core/utils'
-import {
-  RefreshCw,
-  Users,
-  CheckCircle,
-  XCircle,
-  Check,
-  Filter,
-  Settings,
-  Shield,
-  Globe,
-  Pencil,
-  Plus,
-} from 'lucide-react'
 import { adminAPI } from '@/api/admin'
 import type { AdminGroup, AdminUser, UserAttributeDefinition } from '@/types'
 import { formatDateTime } from '@/utils/format'
@@ -52,7 +39,20 @@ import { UserBalanceHistoryDialog } from './users/UserBalanceHistoryDialog'
 import { UserPlatformQuotaDialog } from './users/UserPlatformQuotaDialog'
 import { UserAttributesConfigDialog } from './users/UserAttributesConfigDialog'
 import { GroupReplaceDialog } from './users/GroupReplaceDialog'
-import { PlusIcon } from '@heroicons/react/24/outline'
+import {
+  PlusIcon,
+  ArrowPathIcon as RefreshCw,
+  UsersIcon as Users,
+  CheckCircleIcon as CheckCircle,
+  XCircleIcon as XCircle,
+  CheckIcon as Check,
+  FunnelIcon as Filter,
+  Cog6ToothIcon as Settings,
+  ShieldCheckIcon as Shield,
+  GlobeAltIcon as Globe,
+  PencilIcon as Pencil,
+  PlusIcon as Plus,
+} from '@heroicons/react/24/outline'
 
 const PAGE_SIZE_KEY = 'admin_users_page_size'
 // Same localStorage keys as UsersView.vue, so the two frontends stay in sync.

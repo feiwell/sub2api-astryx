@@ -17,7 +17,15 @@ import { Icon } from '@astryxdesign/core/Icon'
 import { Spinner } from '@astryxdesign/core/Spinner'
 import { EmptyState } from '@astryxdesign/core/EmptyState'
 import { Center } from '@astryxdesign/core/Center'
-import { ArrowDown, ArrowUp, Pencil, Plus, Tag, Trash2, X } from 'lucide-react'
+import {
+  ArrowDownIcon as ArrowDown,
+  ArrowUpIcon as ArrowUp,
+  PencilIcon as Pencil,
+  PlusIcon as Plus,
+  TagIcon as Tag,
+  TrashIcon as Trash2,
+  XMarkIcon as X,
+} from '@heroicons/react/24/outline'
 import type {
   UserAttributeDefinition,
   UserAttributeOption,

@@ -32,17 +32,17 @@ import { Center } from '@astryxdesign/core/Center'
 import { Layout, LayoutContent, LayoutFooter } from '@astryxdesign/core/Layout'
 import { Card } from '@astryxdesign/core/Card'
 import {
-  RefreshCw,
-  Plus,
-  Trash2,
-  Ticket,
-  Copy,
-  Check,
-  CircleCheck,
-  Download,
-  FileDown,
-  PencilLine,
-} from 'lucide-react'
+  ArrowPathIcon as RefreshCw,
+  PlusIcon as Plus,
+  TrashIcon as Trash2,
+  TicketIcon as Ticket,
+  ClipboardDocumentIcon as Copy,
+  CheckIcon as Check,
+  CheckCircleIcon as CircleCheck,
+  ArrowDownTrayIcon as Download,
+  DocumentArrowDownIcon as FileDown,
+  PencilSquareIcon as PencilLine,
+} from '@heroicons/react/24/outline'
 import type { BatchUpdateRedeemCodeFields, Group, RedeemCode, RedeemCodeType } from '@/types'
 import { formatDateTime, getBrowserTimeZone, parseDateTimeLocalInput } from '@/utils/format'
 import { getPersistedPageSize, setPersistedPageSize } from '@/composables/usePersistedPageSize'
