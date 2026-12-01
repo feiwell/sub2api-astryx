@@ -180,17 +180,20 @@ export function AdminAccountsPage() {
   const showScore = !hiddenColumns.includes('scheduler_score')
   const catalogVersion = getVersion()
   const listRequest = useRef<AbortController | null>(null)
+  const listInFlight = useRef(false)
   const updateAccount = useCallback<UpdateAccount>((id, patch) => {
     setAccounts(current => current.map(account => account.id === id ? { ...account, ...patch,
       extra: patch.extra ? { ...account.extra, ...patch.extra } : account.extra } : account))
   }, [])
 
-  // Load accounts
-  const loadAccounts = useCallback(async (force = false) => {
+  // Load accounts. A background reload (auto refresh) keeps the current rows on screen
+  // instead of putting the table into its loading state.
+  const loadAccounts = useCallback(async (force = false, background = false) => {
     listRequest.current?.abort()
     const request = new AbortController()
     listRequest.current = request
-    setLoading(true)
+    listInFlight.current = true
+    if (!background) setLoading(true)
     try {
       const response = await adminAPI.accounts.list(page, pageSize, {
         ...filters, lite: '1', sort_by: sort[0]?.sortKey, sort_order: sort[0]?.direction === 'descending' ? 'desc' : 'asc', include_scheduler_score: showScore ? '1' : '0',
@@ -202,7 +205,10 @@ export function AdminAccountsPage() {
     } catch (error) {
       if (!request.signal.aborted) toast.error(extractApiErrorMessage(error, t('admin.accounts.failedToLoad')))
     } finally {
-      if (!request.signal.aborted) setLoading(false)
+      if (!request.signal.aborted) {
+        listInFlight.current = false
+        setLoading(false)
+      }
     }
   }, [page, pageSize, filters, sort, showScore, t])
 
@@ -715,7 +721,10 @@ export function AdminAccountsPage() {
     batchAction || showSync || showImportData || showExportData || showErrorPassthrough || showTlsFingerprintProfiles)
   useEffect(() => {
     if (!refreshSeconds || paused) return
-    const timer = window.setInterval(() => { if (!document.hidden) void loadAccounts() }, refreshSeconds * 1000)
+    // A tick skips while the previous list request is still running.
+    const timer = window.setInterval(() => {
+      if (!document.hidden && !listInFlight.current) void loadAccounts(false, true)
+    }, refreshSeconds * 1000)
     return () => window.clearInterval(timer)
   }, [loadAccounts, refreshSeconds, paused])
 

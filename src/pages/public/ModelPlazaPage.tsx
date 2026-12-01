@@ -24,11 +24,11 @@ export function ModelPlazaPage() {
   const [loading, setLoading] = useState(true)
   const [loadFailed, setLoadFailed] = useState(false)
 
-  const appStore = useAppStore()
+  const fetchPublicSettings = useAppStore((s) => s.fetchPublicSettings)
 
   useEffect(() => {
     // Fetch public settings for standalone navbar
-    void appStore.fetchPublicSettings()
+    void fetchPublicSettings()
 
     // Fetch model plaza data
     ;(async () => {
@@ -41,7 +41,7 @@ export function ModelPlazaPage() {
         setLoading(false)
       }
     })()
-  }, [appStore])
+  }, [fetchPublicSettings])
 
   if (isEmbedded) {
     return (

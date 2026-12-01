@@ -230,10 +230,10 @@ export function PurchasePage() {
   const { t } = useI18n()
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
-  const authStore = useAuthStore()
-  const appStore = useAppStore()
+  const user = useAuthStore((s) => s.user)
+  const refreshUser = useAuthStore((s) => s.refreshUser)
+  const publicSettings = useAppStore((s) => s.publicSettings)
 
-  const user = authStore.user
 
   const [loading, setLoading] = useState(true)
   const [submitting, setSubmitting] = useState(false)
@@ -254,7 +254,7 @@ export function PurchasePage() {
   const [showRenewalModal, setShowRenewalModal] = useState(false)
   const [renewGroupId, setRenewGroupId] = useState<number | null>(null)
 
-  const subscriptionEnabled = resolveFeatureFlag(appStore.publicSettings, FeatureFlags.subscription)
+  const subscriptionEnabled = resolveFeatureFlag(publicSettings, FeatureFlags.subscription)
   const initialQuery = useRef(searchParams)
   // The WeChat hand-back creates an order, so it must run once even if checkout data reloads.
   const wechatResumeHandled = useRef(false)
@@ -435,10 +435,10 @@ export function PurchasePage() {
   const handlePaymentSuccess = useCallback(() => {
     const completedPayment = { ...paymentState }
     removeRecoverySnapshot()
-    void authStore.refreshUser().catch(() => {})
+    void refreshUser().catch(() => {})
     if (completedPayment.orderType === 'subscription') refreshActiveSubscriptions()
     redirectToPaymentResult(completedPayment)
-  }, [authStore, paymentState, redirectToPaymentResult, refreshActiveSubscriptions])
+  }, [refreshUser, paymentState, redirectToPaymentResult, refreshActiveSubscriptions])
 
   const applyScenarioError = (err: unknown, paymentMethod: string): boolean => {
     const descriptor = describePaymentScenarioError(err, {
@@ -1177,9 +1177,9 @@ function PlanRow({ label, value }: { label: string; value: string }) {
 
 /** "14:00-18:00 ×2 (UTC+08:00)" for a plan with a peak-rate window (server time zone), '' otherwise. */
 function usePeakRateLabel(plan: SubscriptionPlan | null): string {
-  const appStore = useAppStore()
+  const serverUtcOffset = useAppStore((s) => s.publicSettings?.server_utc_offset)
   if (!plan || !hasPeakRate(plan)) return ''
-  return formatPeakRateWindow(plan, serverTimezoneLabel(appStore.publicSettings?.server_utc_offset))
+  return formatPeakRateWindow(plan, serverTimezoneLabel(serverUtcOffset))
 }
 
 // Recharge amount: quick presets plus a custom amount (0 = no limit)

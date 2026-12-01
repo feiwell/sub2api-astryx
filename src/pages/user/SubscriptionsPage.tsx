@@ -75,7 +75,7 @@ function isOneTimeDailyQuota(subscription: UserSubscription): boolean {
 export function SubscriptionsPage() {
   const { t } = useI18n()
   const navigate = useNavigate()
-  const appStore = useAppStore()
+  const serverUtcOffset = useAppStore((s) => s.publicSettings?.server_utc_offset)
 
   const [subscriptions, setSubscriptions] = useState<UserSubscription[]>([])
   const [loading, setLoading] = useState(true)
@@ -248,7 +248,7 @@ export function SubscriptionsPage() {
                         {t('payment.planCard.peakRate')}:{' '}
                         {formatPeakRateWindow(
                           subscription.group,
-                          serverTimezoneLabel(appStore.publicSettings?.server_utc_offset)
+                          serverTimezoneLabel(serverUtcOffset)
                         )}
                       </Text>
                     )}
