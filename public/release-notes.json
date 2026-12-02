@@ -9,12 +9,12 @@
       },
       "changes": {
         "zh": [
-          "系统设置支持切换 V1 主动探测和 V2 被动监控，保存后同步更新渠道状态。",
-          "修复部分账号分组因缺少模型清单账号列表而无法打开编辑的问题。"
+          "在系统设置中启用渠道监控后，可选择 V1 主动探测或 V2 被动监控。保存后，渠道状态页面会同步使用所选模式，无需手动刷新。",
+          "修复编辑账号分组时报错的问题：即使 Codex 模型清单未配置账号，也能正常打开编辑页面。若要启用清单，保存前需至少选择一个账号。"
         ],
         "en": [
-          "Choose V1 active probes or V2 passive monitoring in system settings, with channel status updated after saving.",
-          "Fix group editing when a model manifest has no account list."
+          "With channel monitoring enabled in system settings, choose V1 active probing or V2 passive monitoring. After you save, the channel status page uses the selected mode without a manual refresh.",
+          "Fixed an error that prevented account groups from opening for editing when no accounts were configured for the Codex model manifest. To enable the manifest, select at least one account before saving."
         ]
       }
     },
