@@ -15,6 +15,7 @@ import { Layout, LayoutContent, LayoutFooter } from '@astryxdesign/core/Layout'
 import { NumberInput, type NumberInputEntryError } from '@astryxdesign/core/NumberInput'
 import { Pagination } from '@astryxdesign/core/Pagination'
 import { Spinner } from '@astryxdesign/core/Spinner'
+import { Selector } from '@astryxdesign/core/Selector'
 import { HStack, StackItem, VStack } from '@astryxdesign/core/Stack'
 import {
   Table,
@@ -68,7 +69,7 @@ type NumberField =
   | 'affiliate_rebate_per_invitee_cap'
 
 // A number is null while its field is empty.
-type FeaturesFormState = Record<ToggleField, boolean> & Record<NumberField, number | null>
+type FeaturesFormState = Record<ToggleField, boolean> & Record<NumberField, number | null> & { channel_monitor_mode: 'v1' | 'v2' }
 
 interface ToggleOption {
   field: ToggleField
@@ -771,6 +772,7 @@ export function FeaturesSettingsTab({ settings, onSave, saving }: FeaturesSettin
 
     model_plaza_enabled: settings.model_plaza_enabled ?? false,
     channel_monitor_enabled: settings.channel_monitor_enabled ?? false,
+    channel_monitor_mode: settings.channel_monitor_mode === 'v2' ? 'v2' : 'v1',
     available_channels_enabled: settings.available_channels_enabled ?? false,
     plugin_management_enabled: settings.plugin_management_enabled ?? false,
     risk_control_enabled: settings.risk_control_enabled ?? false,
@@ -879,6 +881,19 @@ export function FeaturesSettingsTab({ settings, onSave, saving }: FeaturesSettin
         description={t('admin.settings.features.platform.description')}
       >
         {PLATFORM_TOGGLES.map(renderToggle)}
+        {form.channel_monitor_enabled && (
+          <Selector
+            label={t('admin.settings.features.channelMonitor.mode')}
+            description={t(form.channel_monitor_mode === 'v1' ? 'admin.settings.features.channelMonitor.modeV1Hint' : 'admin.settings.features.channelMonitor.modeV2Hint')}
+            options={[
+              { value: 'v1', label: t('admin.settings.features.channelMonitor.modeV1') },
+              { value: 'v2', label: t('admin.settings.features.channelMonitor.modeV2') },
+            ]}
+            value={form.channel_monitor_mode}
+            onChange={(mode) => setForm((prev) => ({ ...prev, channel_monitor_mode: mode as 'v1' | 'v2' }))}
+            width="100%"
+          />
+        )}
       </SettingsSection>
 
       <Divider />

@@ -2,6 +2,23 @@
   "schema_version": 1,
   "releases": [
     {
+      "date": "2026-12-02",
+      "title": {
+        "zh": "修复渠道监控与分组编辑",
+        "en": "Channel monitoring and group editing fixes"
+      },
+      "changes": {
+        "zh": [
+          "系统设置支持切换 V1 主动探测和 V2 被动监控，保存后同步更新渠道状态。",
+          "修复部分账号分组因缺少模型清单账号列表而无法打开编辑的问题。"
+        ],
+        "en": [
+          "Choose V1 active probes or V2 passive monitoring in system settings, with channel status updated after saving.",
+          "Fix group editing when a model manifest has no account list."
+        ]
+      }
+    },
+    {
       "date": "2026-11-30",
       "title": {
         "zh": "加快首页首次打开",

@@ -24,6 +24,7 @@ type SystemSettings = any
 import { Page } from '~/components/common/Page'
 import { useI18n } from '~/i18n'
 import { toast } from '~/lib/toast'
+import { useAppStore } from '~/stores/app'
 
 // Tab components
 import { GeneralSettingsTab } from './settings/GeneralSettingsTab'
@@ -90,6 +91,9 @@ export function AdminSettingsPage() {
       setSaving(true)
       const updated = await adminAPI.settings.updateSettings(updates)
       setSettings(updated)
+      if ('channel_monitor_enabled' in updates || 'channel_monitor_mode' in updates) {
+        await useAppStore.getState().fetchPublicSettings(true)
+      }
       toast.success(t('admin.settings.saveSuccess'))
       return true
     } catch (error: any) {

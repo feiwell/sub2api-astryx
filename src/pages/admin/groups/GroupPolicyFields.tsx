@@ -202,7 +202,7 @@ function Manifest({
   const [labels, setLabels] = useState<Record<number, string>>({})
   useEffect(() => {
     let active = true
-    const ids = value.account_ids
+    const ids = value.account_ids ?? []
     void Promise.all(
       ids.map(async (id) => {
         try {
@@ -248,7 +248,7 @@ function Manifest({
             minQueryLength={0}
             label={tr('accounts')}
             searchSource={source}
-            value={value.account_ids.map((id) => ({ id: String(id), label: labels[id] || `#${id}` }))}
+            value={(value.account_ids ?? []).map((id) => ({ id: String(id), label: labels[id] || `#${id}` }))}
             onChange={(items) => {
               setLabels((l) => ({ ...l, ...Object.fromEntries(items.map((x) => [x.id, x.label])) }))
               onChange({ ...value, account_ids: items.map((x) => Number(x.id)) })

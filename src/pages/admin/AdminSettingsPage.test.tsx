@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { mockToast } from '~/test/mocks'
 import { AdminSettingsPage } from './AdminSettingsPage'
+import { useAppStore } from '~/stores/app'
 
 const { getSettings, updateSettings } = vi.hoisted(() => ({ getSettings: vi.fn(), updateSettings: vi.fn() }))
 vi.mock('@/api/admin', () => ({ adminAPI: { settings: { getSettings, updateSettings } } }))
@@ -17,7 +18,7 @@ vi.mock('./settings/GeneralSettingsTab', () => ({
   }) => <><p>{settings.site_name}</p><button onClick={() => void onSave({ site_name: 'Updated' })}>Save General</button></>,
 }))
 vi.mock('./settings/AgreementSettingsTab', () => ({ AgreementSettingsTab: () => <p>agreement panel</p> }))
-vi.mock('./settings/FeaturesSettingsTab', () => ({ FeaturesSettingsTab: () => <p>features panel</p> }))
+vi.mock('./settings/FeaturesSettingsTab', () => ({ FeaturesSettingsTab: ({ onSave }: { onSave: (updates: object) => Promise<boolean> }) => <><p>features panel</p><button onClick={() => void onSave({ channel_monitor_mode: 'v1' })}>Save mode</button></> }))
 vi.mock('./settings/SecuritySettingsTab', () => ({ SecuritySettingsTab: () => <p>security panel</p> }))
 vi.mock('./settings/UsersSettingsTab', () => ({ UsersSettingsTab: () => <p>users panel</p> }))
 vi.mock('./settings/GatewaySettingsTab', () => ({ GatewaySettingsTab: () => <p>gateway panel</p> }))
@@ -69,6 +70,17 @@ describe('AdminSettingsPage', () => {
     expect(updateSettings).toHaveBeenCalledWith({ site_name: 'Updated' })
     expect(await screen.findByText('Server value')).toBeVisible()
     expect(mockToast.success).toHaveBeenCalledWith('admin.settings.saveSuccess')
+  })
+
+  it('refreshes public settings after saving the monitor mode', async () => {
+    const refresh = vi.spyOn(useAppStore.getState(), 'fetchPublicSettings').mockResolvedValue(null)
+    const user = userEvent.setup()
+    render(<AdminSettingsPage />)
+    await user.click(await screen.findByRole('button', { name: 'admin.settings.tabs.features' }))
+    await user.click(screen.getByRole('button', { name: 'Save mode' }))
+    await waitFor(() => expect(refresh).toHaveBeenCalledWith(true))
+    expect(updateSettings).toHaveBeenCalledWith({ channel_monitor_mode: 'v1' })
+    refresh.mockRestore()
   })
 
   it('preserves the loaded settings when saving fails', async () => {

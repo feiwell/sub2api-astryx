@@ -150,3 +150,17 @@ it('creates a subscription group with a daily quota and sends the exclusive flag
     ),
   )
 })
+
+
+it('opens a group whose manifest omits account_ids', async () => {
+  const user = userEvent.setup()
+  api.getById.mockResolvedValue({
+    id: 41, name: 'Atlas', platform: 'openai', rate_multiplier: 1,
+    status: 'active', subscription_type: 'standard',
+    codex_models_manifest_config: { enabled: true, fallback_to_scheduler: true },
+  })
+  renderGroups()
+  const row = await screen.findByRole('row', { name: /Atlas/ })
+  await user.click(within(row).getByRole('button', { name: t('common.edit') }))
+  expect(await screen.findByRole('dialog')).toBeVisible()
+})

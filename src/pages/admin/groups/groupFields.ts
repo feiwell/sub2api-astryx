@@ -85,7 +85,7 @@ export function groupFieldProblem(form: UpdateGroupRequest, platform: GroupPlatf
     if (!time.test(form.peak_start ?? '') || !time.test(form.peak_end ?? '') || form.peak_start! >= form.peak_end!)
       return 'admin.groups.invalidPeakWindow'
   }
-  if (form.codex_models_manifest_config?.enabled && !form.codex_models_manifest_config.account_ids.length)
+  if (form.codex_models_manifest_config?.enabled && !(form.codex_models_manifest_config.account_ids?.length))
     return 'admin.groups.codexModelsManifest.selectAtLeastOne'
   const profit = validateProfitControlFormState({
     platform,
