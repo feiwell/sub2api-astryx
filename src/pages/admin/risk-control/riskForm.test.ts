@@ -205,6 +205,11 @@ describe('engineDraftFromConfig', () => {
 })
 
 describe('draftFromConfig', () => {
+  it('retains excluded IDs even when the server has no display record', () => {
+    const account = { id: 3, name: 'fixture', type: 'oauth', platform: 'openai' }
+    const draft = draftFromConfig(config({ excluded_account_ids: [3, 9], excluded_accounts: [account] }), BLOCK_MESSAGE)
+    expect(draft.excluded_accounts).toEqual([account, { id: 9, name: '#9', platform: '', type: '' }])
+  })
   it('copies the settings that both engines share', () => {
     const draft = draftFromConfig(config(), BLOCK_MESSAGE)
     expect(draft).toMatchObject({

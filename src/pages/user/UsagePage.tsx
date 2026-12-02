@@ -101,7 +101,9 @@ export function UsagePage() {
         </>
       }>
       <VStack gap={4}>
-        <UsageStatsCards stats={usage.stats} hasStruckStandardCost />
+        {usage.stats ? <UsageStatsCards stats={usage.stats} hasStruckStandardCost /> : (
+          <Text as="p" color="secondary">{t(usage.isStatsLoading ? 'common.loading' : 'usage.statsUnavailable')}</Text>
+        )}
         <UsageRangeBar usage={usage} />
         <UsageCharts usage={usage} />
 

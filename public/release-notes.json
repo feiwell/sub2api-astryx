@@ -4,6 +4,25 @@
     {
       "date": "2026-12-02",
       "title": {
+        "zh": "同步 v0.2.27 风控、用量与账号导入",
+        "en": "Risk controls, usage and account imports for v0.2.27"
+      },
+      "changes": {
+        "zh": [
+          "内容审计可按分组搜索并管理排除账户；管理员用量导出新增图片输入、输出费用。",
+          "更新 Codex 配置示例；密钥和用量页明确区分零费用、加载中和统计不可用。筛选失败后不再展示上一筛选条件的错误记录。",
+          "创建 Antigravity OAuth 账号支持按行验证多个刷新令牌，每个账号沿用所选的代理、分组和账号选项。"
+        ],
+        "en": [
+          "Search moderation exclusions within the selected group scope. Admin usage exports now include image input and output costs.",
+          "Updated Codex setup examples. Key and usage pages distinguish zero from missing statistics, and failed requests no longer leave stale error rows after filtering.",
+          "Validate multiple Antigravity refresh tokens when creating OAuth accounts. Each account inherits the selected proxy, groups and account options."
+        ]
+      }
+    },
+    {
+      "date": "2026-12-02",
+      "title": {
         "zh": "补齐渠道监控、分组与账号设置",
         "en": "Channel, group and account settings parity"
       },

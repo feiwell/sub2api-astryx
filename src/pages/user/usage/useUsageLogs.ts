@@ -92,6 +92,7 @@ export function useUsageLogs() {
 
   useEffect(() => {
     let isStale = false
+    setStats(null)
     setStatsLoading(true)
     usageAPI
       .getStats(buildUsageFilterParams(filters))

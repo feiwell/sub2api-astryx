@@ -47,6 +47,7 @@ export function useUsageErrors({
   const params = buildUsageErrorParams(range, filters, page, pageSize, sort)
   const { answer, isLoading, hasFailed } = useLoadWhileShown({
     isActive,
+    clearOnFailure: true,
     version: `${JSON.stringify(params)}#${reloadTick}`,
     load: async () => {
       const found = await usageAPI.listMyErrorRequests(params)

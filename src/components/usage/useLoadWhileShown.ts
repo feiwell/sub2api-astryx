@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'react'
  *
  * Coming back loads nothing when what is on show is still that version. What went out of date while it was not
  * looked at is dropped at once and loaded on the way back; so is an answer `isKept` turns down, such as a list
- * without rows. A failed load leaves the last good answer on show.
+ * without rows. A failed load keeps the last answer unless the caller requests clearing it.
  */
 export function useLoadWhileShown<Answer>({
   isActive,
@@ -14,7 +14,9 @@ export function useLoadWhileShown<Answer>({
   load,
   isKept,
   onLoaded,
+  clearOnFailure = false,
 }: {
+  clearOnFailure?: boolean
   isActive: boolean
   version: string
   load: () => Promise<Answer>
@@ -61,6 +63,7 @@ export function useLoadWhileShown<Answer>({
       .catch((error) => {
         if (isStale) return
         console.error('[usage] failed to load a list', error)
+        if (clearOnFailure) { shownVersion.current = null; setAnswer(null) }
         setFailed(true)
       })
       .finally(() => {
@@ -69,7 +72,7 @@ export function useLoadWhileShown<Answer>({
     return () => {
       isStale = true
     }
-  }, [isActive, version])
+  }, [isActive, version, clearOnFailure])
 
   return { answer, isLoading, hasFailed }
 }

@@ -59,9 +59,9 @@ export function openAICodexFiles(
 model = "${model}"
 review_model = "${model}"
 web_search = "live"
-${reasoningEffortLine(catalog, model)}disable_response_storage = true
-${catalogFileLine(catalog)}network_access = "enabled"
-windows_wsl_setup_acknowledged = true
+${reasoningEffortLine(catalog, model)}${catalogFileLine(catalog)}
+[sandbox_workspace_write]
+network_access = true
 
 [model_providers.OpenAI]
 name = "OpenAI"
@@ -151,7 +151,6 @@ export function routedCodexFiles(
 model_provider = "sub2api"
 model = "${model}"
 review_model = "${model}"
-disable_response_storage = true
 ${catalogFileLine(catalog)}
 [model_providers.sub2api]
 name = "Sub2API ${label}"
@@ -192,9 +191,6 @@ ${catalogFileLine(catalog)}# Optional:
 # review_model = "${model}"
 # model_reasoning_effort = "medium"
 # model_context_window = 500000
-# disable_response_storage = true
-# network_access = "enabled"
-# windows_wsl_setup_acknowledged = true
 
 [model_providers.sub2api]
 name = "Sub2API Grok"

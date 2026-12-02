@@ -1,6 +1,7 @@
 import type {
   ContentModerationAPIKeyStatus,
   ContentModerationConfig,
+  ContentModerationExcludedAccount,
   ContentModerationModelFilterType,
   KeywordBlockingMode,
   ModerationEngine,
@@ -125,6 +126,7 @@ export interface RiskDraft {
   sample_rate: number
   all_groups: boolean
   group_ids: number[]
+  excluded_accounts: ContentModerationExcludedAccount[]
   record_non_hits: boolean
   worker_count: number
   queue_size: number
@@ -193,6 +195,9 @@ export function draftFromConfig(config: ContentModerationConfig, defaultBlockMes
     mode: config.mode,
     sample_rate: config.sample_rate ?? SETTING_DEFAULTS.sample_rate,
     all_groups: config.all_groups,
+    // Older responses and deleted accounts may supply IDs without display metadata.
+    excluded_accounts: (config.excluded_account_ids ?? config.excluded_accounts?.map(a => a.id) ?? []).map(id =>
+      config.excluded_accounts?.find(a => a.id === id) ?? { id, name: `#${id}`, platform: '', type: '' }),
     group_ids: Array.isArray(config.group_ids) ? [...config.group_ids] : [],
     record_non_hits: config.record_non_hits,
     worker_count: config.worker_count || SETTING_DEFAULTS.worker_count,

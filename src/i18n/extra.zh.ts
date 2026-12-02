@@ -53,6 +53,8 @@ export const extraMessages = {
     accountSectionScheduling: '分组与调度',
     accountSectionQuota: '额度与重置',
     accountSectionAdvanced: '高级设置与备注',
+    accountOneToken: '重新授权已有账号时，请只输入一个刷新令牌。',
+    accountTokenLineFailed: '第 {line} 行刷新令牌验证失败，尚未创建任何账号。',
     accountAuthorized: '已授权，重新授权',
     accountLocation: '服务区域',
     noAccountsDescription: '请调整筛选条件，或添加一个新账号。',

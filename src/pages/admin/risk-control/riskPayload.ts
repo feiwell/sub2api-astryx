@@ -126,6 +126,7 @@ export function savePayload(draft: RiskDraft, defaultBlockMessage: string): Upda
     retry_count: Number(engine.retry_count) || 0,
     sample_rate: Number(draft.sample_rate) || 0,
     all_groups: draft.all_groups,
+    excluded_account_ids: draft.excluded_accounts.map(account => account.id),
     group_ids: draft.all_groups ? [] : [...draft.group_ids],
     record_non_hits: draft.record_non_hits,
     clear_api_key: engine.clear_api_key,

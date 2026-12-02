@@ -24,8 +24,8 @@ import { copyToClipboard } from '~/lib/clipboard'
 vi.mock('~/lib/clipboard', () => ({ copyToClipboard: vi.fn() }))
 
 const api = vi.hoisted(() => ({ getOllamaCloudUsage:vi.fn(), saveOllamaCloudUsageSession:vi.fn(), revertProxyFallback:vi.fn(), list: vi.fn(), getById: vi.fn(), exchangeCode: vi.fn(), generateAuthUrl: vi.fn(), applyOAuthCredentials: vi.fn(), update: vi.fn(), batchClearError: vi.fn(), getBatchUsage: vi.fn(), getBatchTodayStats: vi.fn(), getUsage: vi.fn(),
-  refreshOpenAIQuota: vi.fn(), resetOpenAIQuota: vi.fn(), queryGrok: vi.fn(), queryQuota: vi.fn(), queryBalance: vi.fn(), refreshOllamaCloudUsage: vi.fn(), refreshOpenCodeGoUsage: vi.fn() }))
-vi.mock('@/api/admin', () => ({ adminAPI: { accounts: api, settings: { getSettings: async () => ({}) }, groups: { getAll: async () => [] }, proxies: { getAll: async () => [] }, grok: { queryQuota: api.queryGrok }, cnProviders: { queryQuota: api.queryQuota, queryBalance: api.queryBalance } } }))
+  refreshAntigravityToken: vi.fn(), refreshOpenAIQuota: vi.fn(), resetOpenAIQuota: vi.fn(), queryGrok: vi.fn(), queryQuota: vi.fn(), queryBalance: vi.fn(), refreshOllamaCloudUsage: vi.fn(), refreshOpenCodeGoUsage: vi.fn() }))
+vi.mock('@/api/admin', () => ({ adminAPI: { accounts: api, antigravity: { refreshAntigravityToken: api.refreshAntigravityToken }, settings: { getSettings: async () => ({}) }, groups: { getAll: async () => [] }, proxies: { getAll: async () => [] }, grok: { queryQuota: api.queryGrok }, cnProviders: { queryQuota: api.queryQuota, queryBalance: api.queryBalance } } }))
 const credits = vi.hoisted(() => ({ getClaudeResetCredits: vi.fn(), redeemClaudeResetCredit: vi.fn() }))
 vi.mock('@/api/admin/claudeResetCredits', () => credits)
 
@@ -575,4 +575,21 @@ it('uses the dedicated Ollama session endpoint and clears the write-only input a
   expect(api.saveOllamaCloudUsageSession).toHaveBeenCalledWith(81,'test-session')
   expect(input).toHaveValue('')
   expect(api.update).not.toHaveBeenCalled()
+})
+
+it('validates each Antigravity token with the chosen proxy and keeps its position', async () => {
+  const onAuthorized = vi.fn()
+  api.refreshAntigravityToken.mockImplementation(async (token: string) => ({ access_token: `access-${token}` }))
+  render(wrap(<ReauthAccountDialog isOpen draft={{ name: 'batch', platform: 'antigravity', type: 'oauth', proxy_id: 8 }}
+    onAuthorized={onAuthorized} onClose={() => {}} />))
+  const method = t('admin.accounts.oauth.antigravity.refreshTokenAuth')
+  fireEvent.click(await screen.findByText(method))
+  fireEvent.change(screen.getByRole('textbox', { name: method }), { target: { value: 'fixture-a\n\nfixture-b' } })
+  fireEvent.click(screen.getByRole('button', { name: t('admin.accounts.oauth.antigravity.validateAndCreate') }))
+  await waitFor(() => expect(onAuthorized).toHaveBeenCalled())
+  expect(api.refreshAntigravityToken.mock.calls).toEqual([['fixture-a', 8], ['fixture-b', 8]])
+  expect(onAuthorized.mock.calls[0][1]).toMatchObject([
+    { position: 1, payload: { credentials: { refresh_token: 'fixture-a' } } },
+    { position: 2, payload: { credentials: { refresh_token: 'fixture-b' } } },
+  ])
 })

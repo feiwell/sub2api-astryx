@@ -44,6 +44,7 @@ export function initialForm(a: Account | null) {
   const models = Object.entries((c.model_mapping ?? {}) as Record<string,string>)
   const limit = (key: Limit) => Number(a?.extra?.[key] ?? a?.[key] ?? 0)
   return {
+    upstreamIdHeader: String(a?.extra?.upstream_request_id_header ?? ''),
     thresholdEnabled, thresholdPercent: thresholdEnabled ? percent : 100,
     name: a?.name ?? '', notes: a?.notes ?? '', platform: a?.platform ?? 'anthropic', type: a?.type ?? 'apikey',
     expires: formatDateTimeLocalInput(a?.expires_at ?? null), autoPause: a ? !!a.auto_pause_on_expired : true,
@@ -247,6 +248,12 @@ export function buildAccountRequest(f: AccountForm, a: Account | null, authoriza
     delete update.extra.upstream_billing_group_sync_enabled
   }
   if (a) return { update }
+  const authCredentials = { ...credentials, ...authorization?.credentials }
+  const authExtra = { ...update.extra, ...authorization?.extra }
+  if (f.platform === 'antigravity' && oauth) {
+    if (f.project.trim()) authCredentials.project_id = f.project.trim()
+    if (f.upstreamIdHeader.trim()) authExtra.upstream_request_id_header = f.upstreamIdHeader.trim()
+  }
   return { create: { ...update, name: f.name.trim(), platform: f.platform, type: authorization?.type ?? f.type,
-    credentials: { ...credentials, ...authorization?.credentials }, extra: { ...update.extra, ...authorization?.extra } } }
+    credentials: authCredentials, extra: authExtra } }
 }

@@ -163,6 +163,13 @@ describe('KeysPage', () => {
     expect(api.list).toHaveBeenCalledWith(1, 20, { sort_by: 'created_at', sort_order: 'desc' }, { signal: expect.any(AbortSignal) })
   })
 
+  it('distinguishes a known zero cost from a missing usage record', async () => {
+    api.getDashboardApiKeysUsage.mockResolvedValue({ stats: { 1: { today_actual_cost: 0, total_actual_cost: 0 } } })
+    const first = await renderKeys()
+    expect(await within(first).findAllByText('$0.0000')).toHaveLength(2)
+    expect(within(await findKeyRow('Test Key 2')).getAllByTitle('usage.statsUnavailable')).toHaveLength(2)
+  })
+
   it('renders both key rows and requests usage for the visible keys', async () => {
     const firstRow = await renderKeys()
     expect(within(firstRow).getByText('keys.status.active')).toBeVisible()

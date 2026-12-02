@@ -36,6 +36,7 @@ import { ProxyPicker, GroupPicker } from './AccountPickers'
 import {
   ReauthAccountDialog,
   type AuthorizedCredentials,
+  type NumberedAuthorization,
 } from './ReauthAccountDialog'
 import {
   buildAccountRequest,
@@ -88,6 +89,7 @@ export function AccountFormDialog({
   const [authorizing, setAuthorizing] = useState(false)
   const [authorization, setAuthorization] =
     useState<AuthorizedCredentials | null>(null)
+  const [batch, setBatch] = useState<NumberedAuthorization[]>([])
   const oauth = form.type === 'oauth' || form.type === 'setup-token'
   const [thresholdInvalid, setThresholdInvalid] = useState(false)
   const canSetThreshold = supportsAccountThreshold(form.platform, form.type, editing)
@@ -128,7 +130,7 @@ export function AccountFormDialog({
   const label = (key: string) => t(`admin.accounts.${key}`)
   const changeKind = (platform: string, type: AccountType) => {
     const fresh = initialForm(null)
-    setAuthorization(null)
+    setBatch([]); setAuthorization(null)
     setThresholdInvalid(false)
     setForm({
       ...fresh,
@@ -200,7 +202,23 @@ export function AccountFormDialog({
           body.confirm_mixed_channel_risk = true
         }
       }
-      if (create) {
+      if (create && batch.length) {
+        const remaining: NumberedAuthorization[] = []
+        for (const entry of batch) {
+          const { create: next } = buildAccountRequest({ ...form, name: `${form.name.trim()} #${entry.position}` }, null, entry.payload, t)
+          if (!next) throw new Error(t('common.saveFailed'))
+          try {
+            await adminAPI.accounts.create({ ...next, confirm_mixed_channel_risk: body.confirm_mixed_channel_risk })
+          } catch { remaining.push(entry) }
+        }
+        if (remaining.length) {
+          setBatch(remaining)
+          setAuthorization(remaining[0].payload)
+          toast.error(t('admin.accounts.oauth.batchPartialSuccess', { success: batch.length - remaining.length, failed: remaining.length }))
+          if (remaining.length !== batch.length) onSaved()
+          return
+        }
+      } else if (create) {
         const created = await adminAPI.accounts.create(create)
         const mapping = create.credentials.model_mapping
         if (
@@ -243,7 +261,8 @@ export function AccountFormDialog({
         isOpen
         draft={draft}
         onClose={() => setAuthorizing(false)}
-        onAuthorized={(value) => {
+        onAuthorized={(value, entries) => {
+          setBatch(entries ?? [])
           setAuthorization(value)
           patch({ type: value.type })
         }}
@@ -331,7 +350,7 @@ export function AccountFormDialog({
                         proxies={proxies}
                         value={form.proxy}
                         onChange={(proxy) => {
-                          setAuthorization(null)
+                          setBatch([]); setAuthorization(null)
                           patch({ proxy })
                         }}
                       />
@@ -339,7 +358,7 @@ export function AccountFormDialog({
                         <Button
                           label={
                             authorization
-                              ? t('astryx.accountAuthorized')
+                              ? batch.length ? t('admin.accounts.oauth.batchCreateAccounts', { count: batch.length }) : t('astryx.accountAuthorized')
                               : label('oauth.completeAuth')
                           }
                           onClick={() => setAuthorizing(true)}
@@ -518,6 +537,12 @@ export function AccountFormDialog({
                       onChange={(value) => patch({ thresholdPercent: value ?? 100 })}
                     />
                   )}
+                  {form.platform === 'antigravity' && !editing && oauth && <>
+                    <TextInput label={label('antigravityProjectIdLabel')} description={label('antigravityProjectIdHint')}
+                      value={form.project} onChange={project => patch({ project })} />
+                    <TextInput label={label('upstreamRequestIdHeader')} placeholder={label('upstreamRequestIdHeaderPlaceholder')}
+                      value={form.upstreamIdHeader} onChange={upstreamIdHeader => patch({ upstreamIdHeader })} />
+                  </>}
                   {form.platform === 'antigravity' && (
                     <Switch
                       label={label('mixedScheduling')}

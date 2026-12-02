@@ -53,6 +53,8 @@ export const extraMessages = {
     accountSectionScheduling: 'Groups and scheduling',
     accountSectionQuota: 'Quota and reset',
     accountSectionAdvanced: 'Advanced settings and notes',
+    accountOneToken: 'Enter only one refresh token when reauthorizing an existing account.',
+    accountTokenLineFailed: 'Could not validate the refresh token on line {line}. No accounts were created.',
     accountAuthorized: 'Authorized · authorize again',
     accountLocation: 'Service location',
     noAccountsDescription: 'Try adjusting your filters or add a new account.',

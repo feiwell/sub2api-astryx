@@ -41,6 +41,8 @@ const log = (patch: Partial<AdminUsageLog> = {}): AdminUsageLog =>
     cache_creation_tokens: 60,
     input_cost: 0.001,
     output_cost: 0.002,
+    image_input_cost: 0.00000042,
+    image_output_cost: 0.12,
     cache_read_cost: 0.0003,
     cache_creation_cost: 0.0004,
     rate_multiplier: 1.5,
@@ -72,7 +74,7 @@ const pageOf = (count: number, total: number, firstId = 1): PaginatedResponse<Ad
 type Query = (asked: AdminUsageQueryParams) => Promise<PaginatedResponse<AdminUsageLog>>
 
 describe('adminExportHeaders', () => {
-  it('names the thirty-three columns in the order of the Vue export', () => {
+  it('names the thirty-five columns in the order of the Vue export', () => {
     expect(adminExportHeaders(t)).toEqual([
       '<usage.time>',
       '<admin.usage.user>',
@@ -94,6 +96,8 @@ describe('adminExportHeaders', () => {
       '<admin.usage.cacheCreationTokens>',
       '<admin.usage.inputCost>',
       '<admin.usage.outputCost>',
+      '<usage.imageInputCost>',
+      '<usage.imageOutputCost>',
       '<admin.usage.cacheReadCost>',
       '<admin.usage.cacheCreationCost>',
       '<usage.rate>',
@@ -134,10 +138,12 @@ describe('adminExportRow', () => {
       340,
       50,
       60,
-      '0.001000',
-      '0.002000',
-      '0.000300',
-      '0.000400',
+      0.001,
+      0.002,
+      0.00000042,
+      0.12,
+      0.0003,
+      0.0004,
       '1.500',
       '0.8000',
       '0.003700',
@@ -177,7 +183,7 @@ describe('adminExportRow', () => {
 
   it('bills the account by the request cost, times one, when the account has no figures of its own', () => {
     const row = adminExportRow(log({ account_rate_multiplier: null, account_stats_cost: null }), t)
-    expect([row[23], row[26]]).toEqual(['1.000', '0.003700'])
+    expect([row[25], row[28]]).toEqual(['1.000', '0.003700'])
   })
 
   it('leaves empty what a request does not have', () => {
@@ -198,7 +204,7 @@ describe('adminExportRow', () => {
       }),
       t,
     )
-    expect([1, 2, 3, 6, 10, 11, 12, 27, 28, 30, 31, 32].map((index) => row[index])).toEqual(Array(12).fill(''))
+    expect([1, 2, 3, 6, 10, 11, 12, 29, 30, 32, 33, 34].map((index) => row[index])).toEqual(Array(12).fill(''))
   })
 })
 
@@ -206,7 +212,7 @@ describe('buildAdminUsageCsv', () => {
   it('writes the column names, then one line per request', () => {
     const lines = buildAdminUsageCsv([log({ id: 1 }), log({ id: 2, model: 'claude-sonnet-4-5' })], t).split('\n')
     expect(lines).toHaveLength(3)
-    expect(lines[0].split(',')).toHaveLength(33)
+    expect(lines[0].split(',')).toHaveLength(35)
     expect(lines[0].startsWith('<usage.time>,<admin.usage.user>,')).toBe(true)
     expect(lines[1].split(',')[4]).toBe('gpt-5')
     expect(lines[2].split(',')[4]).toBe('claude-sonnet-4-5')

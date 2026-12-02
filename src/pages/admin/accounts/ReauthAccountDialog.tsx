@@ -43,10 +43,11 @@ export interface AuthorizedCredentials {
   credentials: Record<string, unknown>
   extra?: Record<string, unknown>
 }
+export type NumberedAuthorization = { position: number; payload: AuthorizedCredentials }
 type AuthorizationDraft = Pick<Account, 'name' | 'platform' | 'type' | 'proxy_id'> & Partial<Pick<Account, 'credentials' | 'credentials_status'>>
 type ReauthAccountDialogProps = { isOpen: boolean; onClose: () => void } & (
   | { account: Account | null; onReauthorized: (updated: Account) => void; draft?: never; onAuthorized?: never }
-  | { draft: AuthorizationDraft; onAuthorized: (payload: AuthorizedCredentials) => void; account?: never; onReauthorized?: never }
+  | { draft: AuthorizationDraft; onAuthorized: (payload: AuthorizedCredentials, batch?: NumberedAuthorization[]) => void; account?: never; onReauthorized?: never }
 )
 
 /**
@@ -350,7 +351,8 @@ export function ReauthAccountDialog(props: ReauthAccountDialogProps) {
 
   const handleValidateRefreshToken = async () => {
     if (!account) return
-    const refreshToken = firstLine(refreshTokenInput)
+    const tokens = refreshTokenInput.split(/\r?\n/).map(line => line.trim()).filter(Boolean)
+    const refreshToken = tokens[0]
     if (!refreshToken) {
       fail(null, oauthKey(platform, 'pleaseEnterRefreshToken'))
       return
@@ -371,6 +373,23 @@ export function ReauthAccountDialog(props: ReauthAccountDialogProps) {
           extra: buildOpenAIExtra(tokenInfo),
         })
       } else if (isAntigravity) {
+        if (tokens.length > 1) {
+          if (!props.onAuthorized) { fail(null, 'astryx.accountOneToken'); return }
+          // Validate before creating anything; never include credentials in errors or toasts.
+          const batch: NumberedAuthorization[] = []
+          for (const [index, token] of tokens.entries()) {
+            try {
+              const info = await adminAPI.antigravity.refreshAntigravityToken(token, proxyId)
+              batch.push({ position: index + 1, payload: { type: 'oauth', credentials: buildAntigravityCredentials(info, token) } })
+            } catch {
+              const message = t('astryx.accountTokenLineFailed', { line: index + 1 })
+              setError(message); toast.error(message); return
+            }
+          }
+          props.onAuthorized(batch[0].payload, batch)
+          onClose()
+          return
+        }
         const tokenInfo = await adminAPI.antigravity.refreshAntigravityToken(refreshToken, proxyId)
         await applyCredentials({
           type: 'oauth',

@@ -180,6 +180,7 @@ export function KeysPage() {
 
     const loadApiKeys = async () => {
       setLoading(true)
+      setUsageStats({})
       setUsageLoading(false)
       try {
         const filters: Parameters<typeof keysAPI.list>[2] = {
@@ -336,12 +337,12 @@ export function KeysPage() {
       supportingDash
     )
 
-  const usageAmount = (key: ApiKey, amount: number | undefined) =>
-    usageLoading && !usageStats[key.id] ? (
+  const usageAmount = (amount: number | undefined) =>
+    usageLoading ? (
       <Skeleton width={56} height={12} />
     ) : (
       <Text type="supporting" color="primary" weight="medium" hasTabularNumbers>
-        {usd(amount, 4)}
+        {amount == null ? <abbr title={t('usage.statsUnavailable')}>—</abbr> : usd(amount, 4)}
       </Text>
     )
 
@@ -424,11 +425,11 @@ export function KeysPage() {
         <VStack gap={0.5} hAlign="stretch">
           <HStack gap={1.5} vAlign="center">
             <Text type="supporting">{t('keys.today')}:</Text>
-            {usageAmount(apiKey, usageStats[apiKey.id]?.today_actual_cost)}
+            {usageAmount(usageStats[apiKey.id]?.today_actual_cost)}
           </HStack>
           <HStack gap={1.5} vAlign="center">
             <Text type="supporting">{t('keys.total')}:</Text>
-            {usageAmount(apiKey, usageStats[apiKey.id]?.total_actual_cost)}
+            {usageAmount(usageStats[apiKey.id]?.total_actual_cost)}
           </HStack>
           {apiKey.quota > 0 && (
             <VStack gap={1} hAlign="stretch">

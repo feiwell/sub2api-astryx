@@ -95,3 +95,13 @@ describe('per-account scheduling threshold', () => {
       .toEqual({ ...account.credentials, account_scheduling_threshold: null })
   })
 })
+
+it('preserves Antigravity creation options separately for each authorization', () => {
+  const form = { ...initialForm(null), platform: 'antigravity', type: 'oauth' as const,
+    name: 'fixture', project: 'override', upstreamIdHeader: 'X-Request-ID', overages: true, mixedScheduling: true, groups: [3], proxy: 8 }
+  for (const token of ['test-a', 'test-b']) {
+    expect(buildAccountRequest(form, null, { type: 'oauth', credentials: { refresh_token: token, project_id: 'detected' } }, t).create)
+      .toMatchObject({ credentials: { refresh_token: token, project_id: 'override' }, group_ids: [3], proxy_id: 8,
+        extra: { allow_overages: true, mixed_scheduling: true, upstream_request_id_header: 'X-Request-ID' } })
+  }
+})

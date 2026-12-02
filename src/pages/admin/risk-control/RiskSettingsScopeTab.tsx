@@ -1,3 +1,4 @@
+import { RiskExcludedAccounts } from './RiskExcludedAccounts'
 import { Badge } from '@astryxdesign/core/Badge'
 import { MultiSelector } from '@astryxdesign/core/MultiSelector'
 import { RadioList, RadioListItem } from '@astryxdesign/core/RadioList'
@@ -63,6 +64,7 @@ export function RiskSettingsScopeTab({ settings, control }: { settings: RiskSett
         )}
       </SettingsSection>
 
+      <RiskExcludedAccounts key={draft.all_groups ? 'all' : draft.group_ids.join(',')} settings={settings} />
       <SettingsSection
         title={t('admin.riskControl.modelFilter')}
         hint={t('admin.riskControl.modelFilterHint')}
