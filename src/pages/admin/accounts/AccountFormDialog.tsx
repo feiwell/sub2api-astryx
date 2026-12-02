@@ -39,6 +39,7 @@ import {
 } from './ReauthAccountDialog'
 import {
   buildAccountRequest,
+  supportsAccountThreshold,
   initialForm,
   limits,
   quotaDims,
@@ -88,6 +89,9 @@ export function AccountFormDialog({
   const [authorization, setAuthorization] =
     useState<AuthorizedCredentials | null>(null)
   const oauth = form.type === 'oauth' || form.type === 'setup-token'
+  const [thresholdInvalid, setThresholdInvalid] = useState(false)
+  const canSetThreshold = supportsAccountThreshold(form.platform, form.type, editing)
+  const cannotSaveThreshold = canSetThreshold && form.thresholdEnabled && thresholdInvalid
   const shadow = editing?.parent_account_id != null
   const draft = useMemo(
     () => ({
@@ -125,6 +129,7 @@ export function AccountFormDialog({
   const changeKind = (platform: string, type: AccountType) => {
     const fresh = initialForm(null)
     setAuthorization(null)
+    setThresholdInvalid(false)
     setForm({
       ...fresh,
       name: form.name,
@@ -167,7 +172,7 @@ export function AccountFormDialog({
   }, [t])
 
   const save = async () => {
-    if (saving || discovery.busy) return
+    if (saving || discovery.busy || cannotSaveThreshold) return
     setSaving(true)
     try {
       const { create, update } = buildAccountRequest(
@@ -496,6 +501,23 @@ export function AccountFormDialog({
                   <Heading level={3}>
                     {t('astryx.accountSectionScheduling')}
                   </Heading>
+                  {canSetThreshold && (
+                    <Switch
+                      label={label('accountSchedulingThresholdOverride')}
+                      description={label('accountSchedulingThresholdOverrideHint')}
+                      value={form.thresholdEnabled}
+                      onChange={(thresholdEnabled) => { setThresholdInvalid(false); patch({ thresholdEnabled }) }}
+                    />
+                  )}
+                  {canSetThreshold && form.thresholdEnabled && (
+                    <NumberInput
+                      label={label('accountSchedulingThresholdOverrideValue')}
+                      description={label('accountSchedulingThresholdOverrideDisabledHint')}
+                      value={form.thresholdPercent} min={1} max={100} isIntegerOnly units="%"
+                      onEntryErrorChange={(error) => setThresholdInvalid(!!error)}
+                      onChange={(value) => patch({ thresholdPercent: value ?? 100 })}
+                    />
+                  )}
                   {form.platform === 'antigravity' && (
                     <Switch
                       label={label('mixedScheduling')}
@@ -759,7 +781,7 @@ export function AccountFormDialog({
                 variant="primary"
                 isLoading={saving}
                 isDisabled={
-                  discovery.busy || (!editing && oauth && !authorization)
+                  cannotSaveThreshold || discovery.busy || (!editing && oauth && !authorization)
                 }
                 onClick={() => void save()}
               />

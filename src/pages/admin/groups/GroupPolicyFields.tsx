@@ -262,6 +262,12 @@ function Manifest({
           />
         </>
       )}
+      <CheckboxInput
+        label={tr('keepHiddenAutoModes')}
+        description={tr('keepHiddenAutoModesHint')}
+        value={value.keep_hidden_auto_modes ?? false}
+        onChange={(v) => onChange({ ...value, keep_hidden_auto_modes: v })}
+      />
     </VStack>
   )
 }

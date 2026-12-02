@@ -4,6 +4,25 @@
     {
       "date": "2026-12-02",
       "title": {
+        "zh": "补齐渠道监控、分组与账号设置",
+        "en": "Channel, group and account settings parity"
+      },
+      "changes": {
+        "zh": [
+          "V1 渠道监控可设置默认探测间隔、选择是否向用户展示用量和余额；V2 可分别隐藏吞吐速率和用户排名。",
+          "OpenAI 分组可保留上游隐藏的 Codex 自动模式，无需启用固定账号。",
+          "支持的平台可在创建 API Key 账号或编辑账号时单独设置自动停调阈值。关闭覆盖后跟随平台设置；设为 100% 则禁用该账号的自动停调。"
+        ],
+        "en": [
+          "Set the default probe interval and quota visibility in V1 channel monitoring. In V2, hide throughput and user rankings independently.",
+          "OpenAI groups can keep upstream-hidden Codex automatic modes without pinning accounts.",
+          "Override the scheduling threshold when creating an API-key account or editing an account on supported platforms. Turn the override off to inherit the platform setting; set it to 100% to disable automatic pausing for that account."
+        ]
+      }
+    },
+    {
+      "date": "2026-12-02",
+      "title": {
         "zh": "修复渠道监控与分组编辑",
         "en": "Channel monitoring and group editing fixes"
       },

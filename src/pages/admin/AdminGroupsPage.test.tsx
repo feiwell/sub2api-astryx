@@ -164,3 +164,19 @@ it('opens a group whose manifest omits account_ids', async () => {
   await user.click(within(row).getByRole('button', { name: t('common.edit') }))
   expect(await screen.findByRole('dialog')).toBeVisible()
 })
+
+it('saves hidden auto modes independently of pinned accounts and preserves the other manifest options', async () => {
+  const user = userEvent.setup()
+  const manifest = { enabled: false, account_ids: [], fallback_to_scheduler: true }
+  api.getById.mockResolvedValue({ id: 41, name: 'Atlas', platform: 'openai', status: 'active', rate_multiplier: 1,
+    subscription_type: 'standard', codex_models_manifest_config: manifest })
+  renderGroups()
+  const row = await screen.findByRole('row', { name: /Atlas/ })
+  await user.click(within(row).getByRole('button', { name: t('common.edit') }))
+  const dialog = within(await screen.findByRole('dialog'))
+  await user.click(dialog.getByRole('checkbox', { name: t('admin.groups.codexModelsManifest.keepHiddenAutoModes') }))
+  await user.click(dialog.getByRole('button', { name: t('common.save') }))
+  await waitFor(() => expect(api.update).toHaveBeenCalledWith(41, expect.objectContaining({
+    codex_models_manifest_config: { ...manifest, keep_hidden_auto_modes: true },
+  })))
+})

@@ -2,6 +2,7 @@ import { buildModelMappingObject, isValidWildcardPattern } from '@/composables/u
 import { applyHeaderOverride, isHeaderOverrideCapable, splitHeaderOverridesObject, validateHeaderOverrideRows, providerRoutesByModel, defaultProviderProtocolRules, applyOpenCodeGoProtocolRules, parseOpenCodeGoProtocolRules, type OpenCodeGoProtocolRule, type CnApiProtocol, type CnNativeApiProtocol, providerNativeProtocols } from '@/components/account/credentialsBuilder'
 import { applyOpenAIImageSizeTiersToExtra, readOpenAIImageSizeTiers } from '@/components/account/openaiImageSizeTiers'
 import { formatDateTimeLocalInput, parseDateTimeLocalInput } from '@/utils/format'
+import { SCHEDULING_THRESHOLD_PLATFORMS } from '@/api/admin/settings'
 import type { Account, AccountType, CreateAccountRequest, UpdateAccountRequest } from '@/types'
 import { defaultCNAdaptiveBaseUrls, defaultCNBaseUrl, isMultiProtocolApiKeyPlatform, resolveProviderAccountMode } from '@/components/account/credentialsBuilder'
 import { supportsAccountQuota } from '@/utils/accountQuota'
@@ -27,8 +28,15 @@ function quotaSettings(account: Account | null, dim: QuotaDim) {
     percentage: extra[`quota_notify_${dim}_threshold_type`] === 'percentage',
   }
 }
+export function supportsAccountThreshold(platform: string, type: AccountType, account: Account | null) {
+  return !account?.parent_account_id && (account !== null || type === 'apikey') &&
+    (SCHEDULING_THRESHOLD_PLATFORMS as readonly string[]).includes(platform)
+}
+
 export function initialForm(a: Account | null) {
   const c = a?.credentials ?? {}
+  const percent = Math.trunc(Number(c.account_scheduling_threshold))
+  const thresholdEnabled = percent >= 1 && percent <= 100
   const field = (key: string, fallback = '') => typeof c[key] === 'string' ? c[key] : fallback
   const endpoints = Object.fromEntries(Object.entries((c.api_base_urls ?? {}) as Record<string,unknown>).filter(([,v]) => typeof v === 'string')) as Partial<Record<CnNativeApiProtocol,string>>
   const legacyProtocol = c.api_protocol === 'anthropic' || c.api_protocol === 'responses' ? c.api_protocol : 'chat_completions'
@@ -36,6 +44,7 @@ export function initialForm(a: Account | null) {
   const models = Object.entries((c.model_mapping ?? {}) as Record<string,string>)
   const limit = (key: Limit) => Number(a?.extra?.[key] ?? a?.[key] ?? 0)
   return {
+    thresholdEnabled, thresholdPercent: thresholdEnabled ? percent : 100,
     name: a?.name ?? '', notes: a?.notes ?? '', platform: a?.platform ?? 'anthropic', type: a?.type ?? 'apikey',
     expires: formatDateTimeLocalInput(a?.expires_at ?? null), autoPause: a ? !!a.auto_pause_on_expired : true,
     loadFactor: a?.load_factor ?? null, rate: a?.rate_multiplier ?? 1, overages: a?.extra?.allow_overages === true,
@@ -162,6 +171,14 @@ export function buildAccountRequest(f: AccountForm, a: Account | null, authoriza
       const mapping = buildModelMappingObject('combined', f.whitelist, f.aliases)
       if (mapping) credentials.model_mapping = mapping
       else delete credentials.model_mapping
+    }
+  }
+  if (supportsAccountThreshold(f.platform, f.type, a)) {
+    if (!f.thresholdEnabled && initial.thresholdEnabled) credentials.account_scheduling_threshold = null
+    if (f.thresholdEnabled && (!initial.thresholdEnabled || f.thresholdPercent !== initial.thresholdPercent)) {
+      if (!Number.isInteger(f.thresholdPercent) || f.thresholdPercent < 1 || f.thresholdPercent > 100)
+        invalid('accountSchedulingThresholdOverrideDisabledHint')
+      credentials.account_scheduling_threshold = f.thresholdPercent
     }
   }
   if (JSON.stringify(credentials) !== JSON.stringify(a?.credentials ?? {})) update.credentials = credentials

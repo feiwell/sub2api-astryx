@@ -58,11 +58,15 @@ type ToggleField =
   | 'affiliate_admin_recharge_enabled'
   | 'model_plaza_enabled'
   | 'channel_monitor_enabled'
+  | 'channel_monitor_show_quota'
+  | 'channel_monitor_hide_throughput'
+  | 'channel_monitor_hide_user_ranking'
   | 'available_channels_enabled'
   | 'plugin_management_enabled'
   | 'risk_control_enabled'
 
 type NumberField =
+  | 'channel_monitor_default_interval_seconds'
   | 'affiliate_rebate_rate'
   | 'affiliate_rebate_freeze_hours'
   | 'affiliate_rebate_duration_days'
@@ -172,6 +176,7 @@ const SEARCH_DELAY_MS = 300
 /** An emptied number field is saved as 0. */
 const withEmptyAsZero = (form: FeaturesFormState) => ({
   ...form,
+  channel_monitor_default_interval_seconds: form.channel_monitor_default_interval_seconds ?? 60,
   affiliate_rebate_rate: form.affiliate_rebate_rate ?? 0,
   affiliate_rebate_freeze_hours: form.affiliate_rebate_freeze_hours ?? 0,
   affiliate_rebate_duration_days: form.affiliate_rebate_duration_days ?? 0,
@@ -772,6 +777,10 @@ export function FeaturesSettingsTab({ settings, onSave, saving }: FeaturesSettin
 
     model_plaza_enabled: settings.model_plaza_enabled ?? false,
     channel_monitor_enabled: settings.channel_monitor_enabled ?? false,
+    channel_monitor_default_interval_seconds: settings.channel_monitor_default_interval_seconds ?? 60,
+    channel_monitor_show_quota: settings.channel_monitor_show_quota ?? false,
+    channel_monitor_hide_throughput: settings.channel_monitor_hide_throughput ?? false,
+    channel_monitor_hide_user_ranking: settings.channel_monitor_hide_user_ranking ?? false,
     channel_monitor_mode: settings.channel_monitor_mode === 'v2' ? 'v2' : 'v1',
     available_channels_enabled: settings.available_channels_enabled ?? false,
     plugin_management_enabled: settings.plugin_management_enabled ?? false,
@@ -797,13 +806,17 @@ export function FeaturesSettingsTab({ settings, onSave, saving }: FeaturesSettin
 
   const handleSave = async () => {
     // Saving now would send the last accepted number, not the text a rejecting field shows.
-    if (Object.values(entryErrors).some(Boolean)) {
+    if (Object.entries(entryErrors).some(([field, error]) => error &&
+      (field !== 'channel_monitor_default_interval_seconds' || (form.channel_monitor_enabled && form.channel_monitor_mode === 'v1')))) {
       toast.error(t('admin.settings.features.affiliate.fixNumbers'))
       return
     }
     if (await onSave(withEmptyAsZero(form))) setForm(withEmptyAsZero)
   }
 
+  const renderMonitorToggle = (field: ToggleField, key: string) => renderToggle({
+    field, label: `admin.settings.features.channelMonitor.${key}`, hint: `admin.settings.features.channelMonitor.${key}Hint`,
+  })
   const renderToggle = ({ field, label, hint }: ToggleOption) => (
     <CheckboxInput key={field} label={t(label)} description={t(hint)} value={form[field]} onChange={setToggle(field)} />
   )
@@ -894,6 +907,22 @@ export function FeaturesSettingsTab({ settings, onSave, saving }: FeaturesSettin
             width="100%"
           />
         )}
+        {form.channel_monitor_enabled && (form.channel_monitor_mode === 'v1' ? (
+          <>
+            <NumberInput
+              label={t('admin.settings.features.channelMonitor.defaultInterval')}
+              description={t('admin.settings.features.channelMonitor.defaultIntervalHint')}
+              {...numberProps('channel_monitor_default_interval_seconds')}
+              min={15} max={3600} isIntegerOnly
+            />
+            {renderMonitorToggle('channel_monitor_show_quota', 'showQuota')}
+          </>
+        ) : (
+          <>
+            {renderMonitorToggle('channel_monitor_hide_throughput', 'hideThroughput')}
+            {renderMonitorToggle('channel_monitor_hide_user_ranking', 'hideUserRanking')}
+          </>
+        ))}
       </SettingsSection>
 
       <Divider />

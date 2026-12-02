@@ -76,3 +76,22 @@ describe('single-account operational settings', () => {
     expect(buildAccountRequest({...f,rules:[{pattern:'model-*',protocol:'anthropic',extraProtocols:['chat_completions']}]},a,null,t).update?.credentials).toEqual({...a.credentials,protocol_rules:[{pattern:'model-*',protocol:'anthropic',protocols:['anthropic','chat_completions']}]})
   })
 })
+
+describe('per-account scheduling threshold', () => {
+  it('creates an override only for a supported API-key account, including explicit 100', () => {
+    const form = { ...initialForm(null), name: 'new', key: 'fixture' }
+    expect(buildAccountRequest(form, null, null, t).create?.credentials).not.toHaveProperty('account_scheduling_threshold')
+    const override = { ...form, thresholdEnabled: true, thresholdPercent: 100 }
+    expect(buildAccountRequest(override, null, null, t).create?.credentials.account_scheduling_threshold).toBe(100)
+    expect(buildAccountRequest({ ...override, platform: 'gemini' }, null, null, t).create?.credentials).not.toHaveProperty('account_scheduling_threshold')
+    expect(() => buildAccountRequest({ ...override, thresholdPercent: 101 }, null, null, t)).toThrow()
+  })
+  it('loads the OAuth override, omits a no-op, and clears with null without losing credentials', () => {
+    const account = { ...stored, type: 'oauth' as const, credentials: { ...stored.credentials, account_scheduling_threshold: 68 } }
+    const form = initialForm(account)
+    expect(form).toMatchObject({ thresholdEnabled: true, thresholdPercent: 68 })
+    expect(buildAccountRequest(form, account, null, t).update).not.toHaveProperty('credentials')
+    expect(buildAccountRequest({ ...form, thresholdEnabled: false }, account, null, t).update?.credentials)
+      .toEqual({ ...account.credentials, account_scheduling_threshold: null })
+  })
+})
