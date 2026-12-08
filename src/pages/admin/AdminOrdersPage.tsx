@@ -12,6 +12,7 @@ import { HStack, VStack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import { ArrowPathIcon, ReceiptPercentIcon } from '@heroicons/react/24/outline'
 import { Page } from '~/components/common/Page'
+import { TableLoadingStage } from '~/components/common/TableLoadingStage'
 import { useI18n } from '~/i18n'
 import { OrderDetailDialog } from './orders/OrderDetailDialog'
 import { OrderFilterBar } from './orders/OrderFilterBar'
@@ -76,7 +77,9 @@ export function AdminOrdersPage() {
               </Center>
             )
           ) : (
-            <OrderTable list={list} onView={setViewed} onRefund={setRefunding} />
+            <TableLoadingStage isLoading={list.isLoading}>
+              <OrderTable list={list} onView={setViewed} onRefund={setRefunding} />
+            </TableLoadingStage>
           )}
 
           {list.total > 0 && (

@@ -14,6 +14,7 @@ import { Text } from '@astryxdesign/core/Text'
 import { ArrowDownTrayIcon, ArrowPathIcon, InboxIcon } from '@heroicons/react/24/outline'
 import { FeatureFlags, resolveFeatureFlag } from '@/utils/featureFlags'
 import { Page } from '~/components/common/Page'
+import { TableLoadingStage } from '~/components/common/TableLoadingStage'
 import { ColumnPicker, useHiddenColumns } from '~/components/usage/ColumnPicker'
 import { IpGeoBatchButton } from '~/components/usage/IpGeo'
 import { UsageLogTable, usageLogColumnChoices } from '~/components/usage/UsageLogTable'
@@ -158,19 +159,23 @@ export function UsagePage() {
                 </Center>
               )
             ) : isErrors ? (
-              <UserErrorRequests
-                rows={errors.rows}
-                hiddenColumns={hiddenErrorColumns}
-                sort={errors.sort}
-                onSortChange={errors.changeSort}
-              />
+              <TableLoadingStage isLoading={errors.isLoading}>
+                <UserErrorRequests
+                  rows={errors.rows}
+                  hiddenColumns={hiddenErrorColumns}
+                  sort={errors.sort}
+                  onSortChange={errors.changeSort}
+                />
+              </TableLoadingStage>
             ) : (
-              <UsageLogTable
-                rows={usage.rows}
-                hiddenColumns={hiddenUsageColumns}
-                sort={usage.sort}
-                onSortChange={usage.changeSort}
-              />
+              <TableLoadingStage isLoading={usage.isLoading}>
+                <UsageLogTable
+                  rows={usage.rows}
+                  hiddenColumns={hiddenUsageColumns}
+                  sort={usage.sort}
+                  onSortChange={usage.changeSort}
+                />
+              </TableLoadingStage>
             )}
 
             {list.total > 0 && (

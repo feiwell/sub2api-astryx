@@ -11,6 +11,7 @@ import { HStack, StackItem, VStack } from '@astryxdesign/core/Stack'
 import { Table, proportional, useTableRowExpansion, type TableColumn } from '@astryxdesign/core/Table'
 import { Text } from '@astryxdesign/core/Text'
 import type { UserBreakdownItem } from '@/types'
+import { TableLoadingStage } from '~/components/common/TableLoadingStage'
 import { useI18n } from '~/i18n'
 import { formatCost, formatNumber, formatTokens, toFiniteNumber } from '~/pages/admin/dashboard/format'
 
@@ -325,14 +326,16 @@ export function AdminDistributionCard<S extends string = never>({
             <EmptyState isCompact headingLevel={5} title={t('admin.dashboard.noDataAvailable')} />
           )
         ) : (
-          <DistributionTable
-            key={scope}
-            title={title}
-            dimensionLabel={dimensionLabel}
-            rows={rows}
-            hasAccountCost={items.some((item) => item.account_cost != null)}
-            loadUsers={loadUsers}
-          />
+          <TableLoadingStage isLoading={isLoading} showPill={false}>
+            <DistributionTable
+              key={scope}
+              title={title}
+              dimensionLabel={dimensionLabel}
+              rows={rows}
+              hasAccountCost={items.some((item) => item.account_cost != null)}
+              loadUsers={loadUsers}
+            />
+          </TableLoadingStage>
         )}
       </VStack>
     </Card>

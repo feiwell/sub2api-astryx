@@ -35,6 +35,7 @@ import { hasLocalQuota } from './accounts/usageRules'
 import { extractApiErrorMessage } from '@/utils/apiError'
 import { FastSearchSelect } from '~/components/common/FastSearchSelect'
 import { Page } from '~/components/common/Page'
+import { TableLoadingStage } from '~/components/common/TableLoadingStage'
 import { getVersion, useI18n } from '~/i18n'
 import { Tooltip } from '@astryxdesign/core/Tooltip'
 import { ColumnPicker, useHiddenColumns } from '~/components/usage/ColumnPicker'
@@ -1107,7 +1108,7 @@ export function AdminAccountsPage() {
         </Card>
 
         {/* Table */}
-        <Card padding={0}>
+        <Card padding={0} style={{ position: 'relative' }}>
           {loading && accounts.length === 0 ? (
             <Center minHeight={400}>
               <Spinner />
@@ -1120,12 +1121,14 @@ export function AdminAccountsPage() {
               />
             </Center>
           ) : (
-            <Table
-              data={rows}
-              columns={columns.filter(column => !optionalColumns.includes(column.key) || !hiddenColumns.includes(column.key)).map(column => ({ ...column, sortable: sortable.has(column.key) }))}
-              plugins={{ pagination, sort: sortPlugin }}
-              idKey="__id"
-            />
+            <TableLoadingStage isLoading={loading}>
+              <Table
+                data={rows}
+                columns={columns.filter(column => !optionalColumns.includes(column.key) || !hiddenColumns.includes(column.key)).map(column => ({ ...column, sortable: sortable.has(column.key) }))}
+                plugins={{ pagination, sort: sortPlugin }}
+                idKey="__id"
+              />
+            </TableLoadingStage>
           )}
         </Card>
       </VStack>

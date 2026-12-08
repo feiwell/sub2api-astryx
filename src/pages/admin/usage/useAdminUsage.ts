@@ -1,4 +1,4 @@
-import { startTransition, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { DashboardSnapshotV2Params, ModelStatsParams } from '@/api/admin/dashboard'
 import type { AdminUsageQueryParams, AdminUsageStatsResponse } from '@/api/admin/usage'
 import { getPersistedPageSize, setPersistedPageSize } from '@/composables/usePersistedPageSize'
@@ -215,23 +215,27 @@ export function useAdminUsage(initialFilters: () => AdminUsageFilters) {
   }, [linkedUserId])
 
   const changeFilters = useCallback((patch: Partial<AdminUsageFilters>) => {
-    startTransition(() => {
-      setFilters((current) => {
-        const next = { ...current, ...patch }
-        if (next.range !== current.range) setGranularity(granularityForRange(next.range))
-        return next
-      })
-      setPage(1)
+    setLoading(true)
+    setStatsLoading(true)
+    setModelStatsLoading(true)
+    setChartLoading(true)
+    setFilters((current) => {
+      const next = { ...current, ...patch }
+      if (next.range !== current.range) setGranularity(granularityForRange(next.range))
+      return next
     })
+    setPage(1)
   }, [])
 
   const reset = useCallback(() => {
-    startTransition(() => {
-      const next = emptyAdminUsageFilters()
-      setGranularity(granularityForRange(next.range))
-      setFilters(next)
-      setPage(1)
-    })
+    setLoading(true)
+    setStatsLoading(true)
+    setModelStatsLoading(true)
+    setChartLoading(true)
+    const next = emptyAdminUsageFilters()
+    setGranularity(granularityForRange(next.range))
+    setFilters(next)
+    setPage(1)
   }, [])
 
   return {
@@ -247,7 +251,10 @@ export function useAdminUsage(initialFilters: () => AdminUsageFilters) {
     granularity,
     setGranularity,
     page,
-    setPage,
+    setPage: (nextPage: number) => {
+      setLoading(true)
+      setPage(nextPage)
+    },
     pageSize,
     pageSizeOptions,
     changePageSize: (size: number) => {
@@ -258,6 +265,7 @@ export function useAdminUsage(initialFilters: () => AdminUsageFilters) {
     sort,
     /** Ask for the list in another order, from its first page. Null is a header click that cleared the order. */
     changeSort: (picked: UsageSort | null) => {
+      setLoading(true)
       setSort((current) => nextSort(current, picked))
       setPage(1)
     },

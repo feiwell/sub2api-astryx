@@ -469,8 +469,8 @@ body {
   display: block;
   height: 100%;
   width: 38%;
-  background: var(--astryx-color-accent-9, #3b82f6);
-  animation: list-busy-slide 1.05s ease-in-out infinite;
+  background: linear-gradient(90deg, transparent, var(--color-accent), transparent);
+  animation: list-busy-slide 0.9s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
 @keyframes list-busy-slide {
@@ -1132,4 +1132,62 @@ body {
   display: inline-flex;
   flex-shrink: 0;
   color: var(--color-accent);
+}
+
+/* Smooth table/stats transition stage while filtered data is in flight */
+.table-loading-stage {
+  position: relative;
+  width: 100%;
+}
+
+.table-loading-stage__body {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 160ms ease, filter 160ms ease;
+}
+
+.table-loading-stage.is-loading > .table-loading-stage__body {
+  opacity: 0.45;
+  pointer-events: none;
+  user-select: none;
+}
+
+.table-loading-pill {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: var(--radius-full, 9999px);
+  background: var(--color-background-popover);
+  border: 1px solid var(--color-border-emphasized);
+  box-shadow: var(--shadow-med);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-sm, 0.75rem);
+  font-weight: 500;
+  pointer-events: none;
+  animation: loading-pill-in 140ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes loading-pill-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -6px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .table-loading-stage__body,
+  .table-loading-pill {
+    transition: none;
+    animation: none;
+  }
 }

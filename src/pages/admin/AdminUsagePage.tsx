@@ -14,6 +14,7 @@ import { Text } from '@astryxdesign/core/Text'
 import { ArrowDownTrayIcon, ArrowPathIcon, InboxIcon, TrashIcon } from '@heroicons/react/24/outline'
 import type { AdminUser } from '@/types'
 import { Page } from '~/components/common/Page'
+import { TableLoadingStage } from '~/components/common/TableLoadingStage'
 import { ColumnPicker, useHiddenColumns } from '~/components/usage/ColumnPicker'
 import { IpGeoBatchButton } from '~/components/usage/IpGeo'
 import { UsageStatsCards } from '~/components/usage/UsageStatsCards'
@@ -135,7 +136,9 @@ export function AdminUsagePage() {
         </>
       }>
       <VStack gap={4}>
-        <UsageStatsCards stats={usage.stats} accountCost={usage.stats?.total_account_cost} />
+        <TableLoadingStage isLoading={usage.isStatsLoading && usage.stats !== null} showPill={false}>
+          <UsageStatsCards stats={usage.stats} accountCost={usage.stats?.total_account_cost} />
+        </TableLoadingStage>
         <UsageRangeBar usage={usage} />
         <AdminUsageCharts usage={usage} />
 
@@ -178,21 +181,25 @@ export function AdminUsagePage() {
                     </Center>
                   )
                 ) : isErrors ? (
-                  <AdminUsageErrorsTable
-                    rows={errors.rows}
-                    hiddenColumns={hiddenErrorColumns}
-                    sort={errors.sort}
-                    onSortChange={errors.changeSort}
-                    onUserClick={(userId) => void showBalanceOf(userId)}
-                  />
+                  <TableLoadingStage isLoading={errors.isLoading}>
+                    <AdminUsageErrorsTable
+                      rows={errors.rows}
+                      hiddenColumns={hiddenErrorColumns}
+                      sort={errors.sort}
+                      onSortChange={errors.changeSort}
+                      onUserClick={(userId) => void showBalanceOf(userId)}
+                    />
+                  </TableLoadingStage>
                 ) : (
-                  <AdminUsageTable
-                    rows={usage.rows}
-                    hiddenColumns={hiddenColumns}
-                    sort={usage.sort}
-                    onSortChange={usage.changeSort}
-                    onUserClick={(userId) => void showBalanceOf(userId)}
-                  />
+                  <TableLoadingStage isLoading={usage.isLoading}>
+                    <AdminUsageTable
+                      rows={usage.rows}
+                      hiddenColumns={hiddenColumns}
+                      sort={usage.sort}
+                      onSortChange={usage.changeSort}
+                      onUserClick={(userId) => void showBalanceOf(userId)}
+                    />
+                  </TableLoadingStage>
                 )}
 
                 {list.total > 0 && (
