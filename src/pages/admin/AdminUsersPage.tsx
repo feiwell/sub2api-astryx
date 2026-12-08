@@ -12,7 +12,6 @@ import { Token } from '@astryxdesign/core/Token'
 import { Tooltip } from '@astryxdesign/core/Tooltip'
 import { Badge } from '@astryxdesign/core/Badge'
 import { StatusDot } from '@astryxdesign/core/StatusDot'
-import { Spinner } from '@astryxdesign/core/Spinner'
 import { EmptyState } from '@astryxdesign/core/EmptyState'
 import { Table, proportional, pixel, useTablePagination, type TableColumn } from '@astryxdesign/core/Table'
 import { HStack, StackItem, VStack } from '@astryxdesign/core/Stack'
@@ -26,6 +25,7 @@ import { adminAPI } from '@/api/admin'
 import type { AdminGroup, AdminUser, UserAttributeDefinition } from '@/types'
 import { formatDateTime } from '@/utils/format'
 import { Page } from '~/components/common/Page'
+import { TableRowsSkeleton } from '~/components/common/PageSkeletons'
 import { LoadingOverlay } from '~/components/common/LoadingOverlay'
 import { useI18n } from '~/i18n'
 import { toast } from '~/lib/toast'
@@ -896,9 +896,7 @@ export function AdminUsersPage() {
             {/* Table */}
             <Section padding={0} style={{ position: 'relative' }}>
               {loading && rows.length === 0 ? (
-                <Center axis="both" padding={8} minHeight={400}>
-                  <Spinner />
-                </Center>
+                <TableRowsSkeleton columns={7} rows={10} />
               ) : rows.length === 0 ? (
                 <Center axis="both" padding={8} minHeight={400}>
                   <EmptyState

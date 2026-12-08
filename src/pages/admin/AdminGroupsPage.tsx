@@ -18,7 +18,6 @@ import { TextInput } from '@astryxdesign/core/TextInput'
 import { Selector } from '@astryxdesign/core/Selector'
 import { Dialog, DialogHeader } from '@astryxdesign/core/Dialog'
 import { Layout, LayoutContent, LayoutFooter } from '@astryxdesign/core/Layout'
-import { Spinner } from '@astryxdesign/core/Spinner'
 import { EmptyState } from '@astryxdesign/core/EmptyState'
 import { Icon } from '@astryxdesign/core/Icon'
 import { Grid } from '@astryxdesign/core/Grid'
@@ -43,6 +42,7 @@ import { adminAPI } from '@/api/admin'
 import type { AdminGroup, CreateGroupRequest, GroupPlatform, UpdateGroupRequest } from '@/types'
 import { extractApiErrorMessage } from '@/utils/apiError'
 import { Page } from '~/components/common/Page'
+import { TableRowsSkeleton } from '~/components/common/PageSkeletons'
 import { useI18n } from '~/i18n'
 import { toast } from '~/lib/toast'
 import { useAuthStore, selectIsSimpleMode } from '~/stores/auth'
@@ -676,9 +676,7 @@ export function AdminGroupsPage() {
         {/* Table */}
         <Card padding={0} style={{ position: 'relative' }}>
           {loading && rows.length === 0 ? (
-            <VStack hAlign="center" minHeight={400} paddingBlockStart={10}>
-              <Spinner />
-            </VStack>
+            <TableRowsSkeleton columns={6} rows={10} />
           ) : rows.length === 0 ? (
             <VStack hAlign="center" minHeight={400} paddingBlockStart={10}>
               <EmptyState

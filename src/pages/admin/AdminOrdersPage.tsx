@@ -7,11 +7,11 @@ import { EmptyState } from '@astryxdesign/core/EmptyState'
 import { Icon } from '@astryxdesign/core/Icon'
 import { IconButton } from '@astryxdesign/core/IconButton'
 import { Pagination } from '@astryxdesign/core/Pagination'
-import { Spinner } from '@astryxdesign/core/Spinner'
 import { HStack, VStack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import { ArrowPathIcon, ReceiptPercentIcon } from '@heroicons/react/24/outline'
 import { Page } from '~/components/common/Page'
+import { TableRowsSkeleton } from '~/components/common/PageSkeletons'
 import { TableLoadingStage } from '~/components/common/TableLoadingStage'
 import { useI18n } from '~/i18n'
 import { OrderDetailDialog } from './orders/OrderDetailDialog'
@@ -63,18 +63,18 @@ export function AdminOrdersPage() {
           {list.items.length === 0 ? (
             // A failed first load leaves only its banner.
             (list.isLoading || list.failure == null) && (
-              <Center padding={8}>
-                {list.isLoading ? (
-                  <Spinner label={t('common.loading')} />
-                ) : (
+              list.isLoading ? (
+                <TableRowsSkeleton columns={6} rows={10} padded={false} />
+              ) : (
+                <Center padding={8}>
                   <EmptyState
                     isCompact
                     headingLevel={5}
                     icon={<Icon icon={ReceiptPercentIcon} size="lg" color="secondary" />}
                     title={t('payment.orders.empty')}
                   />
-                )}
-              </Center>
+                </Center>
+              )
             )
           ) : (
             <TableLoadingStage isLoading={list.isLoading}>

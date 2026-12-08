@@ -13,7 +13,6 @@ import { TextInput } from '@astryxdesign/core/TextInput'
 import { Selector } from '@astryxdesign/core'
 import { CheckboxInput } from '@astryxdesign/core/CheckboxInput'
 import { MoreMenu } from '@astryxdesign/core/MoreMenu'
-import { Spinner } from '@astryxdesign/core/Spinner'
 import { EmptyState } from '@astryxdesign/core/EmptyState'
 import { Table, proportional, pixel, useTablePagination, useTableSortable, type TableSortState, type TableColumn } from '@astryxdesign/core/Table'
 import { HStack, VStack, StackItem } from '@astryxdesign/core/Stack'
@@ -35,6 +34,7 @@ import { hasLocalQuota } from './accounts/usageRules'
 import { extractApiErrorMessage } from '@/utils/apiError'
 import { FastSearchSelect } from '~/components/common/FastSearchSelect'
 import { Page } from '~/components/common/Page'
+import { TableRowsSkeleton } from '~/components/common/PageSkeletons'
 import { TableLoadingStage } from '~/components/common/TableLoadingStage'
 import { getVersion, useI18n } from '~/i18n'
 import { Tooltip } from '@astryxdesign/core/Tooltip'
@@ -1110,9 +1110,7 @@ export function AdminAccountsPage() {
         {/* Table */}
         <Card padding={0} style={{ position: 'relative' }}>
           {loading && accounts.length === 0 ? (
-            <Center minHeight={400}>
-              <Spinner />
-            </Center>
+            <TableRowsSkeleton columns={7} rows={10} />
           ) : accounts.length === 0 ? (
             <Center minHeight={400}>
               <EmptyState

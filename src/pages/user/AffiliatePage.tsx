@@ -4,7 +4,6 @@ import { Card } from '@astryxdesign/core/Card'
 import { Text } from '@astryxdesign/core/Text'
 import { Icon } from '@astryxdesign/core/Icon'
 import { Button } from '@astryxdesign/core/Button'
-import { Spinner } from '@astryxdesign/core/Spinner'
 import { Grid } from '@astryxdesign/core/Grid'
 import { Table, proportional, type TableColumn } from '@astryxdesign/core/Table'
 import { HStack, VStack } from '@astryxdesign/core/Stack'
@@ -17,6 +16,7 @@ import {
 import { userAPI } from '@/api'
 import type { UserAffiliateDetail } from '@/types'
 import { Page } from '~/components/common/Page'
+import { AffiliateBodySkeleton } from '~/components/common/PageSkeletons'
 import { useI18n } from '~/i18n'
 import { toast } from '~/lib/toast'
 import { copyToClipboard } from '~/lib/clipboard'
@@ -232,9 +232,7 @@ export function AffiliatePage() {
   if (loading) {
     return (
       <Page title={t('affiliate.title')} description="">
-        <Center padding={8}>
-          <Spinner />
-        </Center>
+        <AffiliateBodySkeleton />
       </Page>
     )
   }

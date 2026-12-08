@@ -1,9 +1,7 @@
 import { useEffect, useState, useCallback } from 'react'
 import { Card } from '@astryxdesign/core/Card'
 import { Text } from '@astryxdesign/core/Text'
-import { Spinner } from '@astryxdesign/core/Spinner'
 import { VStack } from '@astryxdesign/core/Stack'
-import { Center } from '@astryxdesign/core/Center'
 import { Layout, LayoutContent } from '@astryxdesign/core/Layout'
 import { TabList, Tab } from '@astryxdesign/core/TabList'
 import { Icon } from '@astryxdesign/core/Icon'
@@ -22,6 +20,7 @@ import {
 import { adminAPI } from '@/api/admin'
 type SystemSettings = any
 import { Page } from '~/components/common/Page'
+import { AdminSettingsBodySkeleton } from '~/components/common/PageSkeletons'
 import { useI18n } from '~/i18n'
 import { toast } from '~/lib/toast'
 import { useAppStore } from '~/stores/app'
@@ -107,9 +106,7 @@ export function AdminSettingsPage() {
   if (loading) {
     return (
       <Page title={t('admin.settings.title')}>
-        <Center style={{ minHeight: 400 }}>
-          <Spinner />
-        </Center>
+        <AdminSettingsBodySkeleton />
       </Page>
     )
   }

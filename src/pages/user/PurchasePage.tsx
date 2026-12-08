@@ -6,7 +6,6 @@ import { Heading } from '@astryxdesign/core/Heading'
 import { Text } from '@astryxdesign/core/Text'
 import { Button } from '@astryxdesign/core/Button'
 import { Badge } from '@astryxdesign/core/Badge'
-import { Spinner } from '@astryxdesign/core/Spinner'
 import { EmptyState } from '@astryxdesign/core/EmptyState'
 import { Divider } from '@astryxdesign/core/Divider'
 import { Grid } from '@astryxdesign/core/Grid'
@@ -16,7 +15,6 @@ import { NumberInput } from '@astryxdesign/core/NumberInput'
 import { RadioList, RadioListItem } from '@astryxdesign/core/RadioList'
 import { HStack, StackItem, VStack } from '@astryxdesign/core/Stack'
 import { StatusDot } from '@astryxdesign/core/StatusDot'
-import { Center } from '@astryxdesign/core/Center'
 import { Icon } from '@astryxdesign/core/Icon'
 import { Token } from '@astryxdesign/core/Token'
 import { Dialog, DialogHeader } from '@astryxdesign/core/Dialog'
@@ -43,6 +41,7 @@ import {
 import { buildPaymentErrorToastMessage, describePaymentScenarioError } from '@/views/user/paymentUx'
 import { hasWechatResumeQuery, parseWechatResumeRoute, stripWechatResumeQuery } from '@/views/user/paymentWechatResume'
 import { Page } from '~/components/common/Page'
+import { PurchaseBodySkeleton } from '~/components/common/PageSkeletons'
 import { PaymentStatusPanel } from '~/components/payment/PaymentStatusPanel'
 import { useI18n } from '~/i18n'
 import { useAuthStore } from '~/stores/auth'
@@ -672,9 +671,7 @@ export function PurchasePage() {
   if (loading) {
     return (
       <Page title={t('payment.title')}>
-        <Center axis="both" padding={8} minHeight="60vh">
-          <Spinner />
-        </Center>
+        <PurchaseBodySkeleton />
       </Page>
     )
   }

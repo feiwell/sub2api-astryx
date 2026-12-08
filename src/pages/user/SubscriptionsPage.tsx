@@ -5,16 +5,15 @@ import { Text } from '@astryxdesign/core/Text'
 import { Button } from '@astryxdesign/core/Button'
 import { Badge } from '@astryxdesign/core/Badge'
 import { ProgressBar } from '@astryxdesign/core/ProgressBar'
-import { Spinner } from '@astryxdesign/core/Spinner'
 import { EmptyState } from '@astryxdesign/core/EmptyState'
 import { Grid } from '@astryxdesign/core/Grid'
 import { HStack, VStack } from '@astryxdesign/core/Stack'
-import { Center } from '@astryxdesign/core/Center'
 import { Divider } from '@astryxdesign/core/Divider'
 import type { UserSubscription } from '@/types'
 import { formatDateTime } from '@/utils/format'
 import subscriptionsAPI from '@/api/subscriptions'
 import { Page } from '~/components/common/Page'
+import { SubscriptionsGridSkeleton } from '~/components/common/PageSkeletons'
 import { useI18n } from '~/i18n'
 import { toast } from '~/lib/toast'
 import { useAppStore } from '~/stores/app'
@@ -196,9 +195,7 @@ export function SubscriptionsPage() {
   if (loading) {
     return (
       <Page title={t('userSubscriptions.title')}>
-        <Center padding={8}>
-          <Spinner />
-        </Center>
+        <SubscriptionsGridSkeleton />
       </Page>
     )
   }

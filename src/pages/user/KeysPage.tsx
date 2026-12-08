@@ -11,7 +11,6 @@ import { MultiSelector } from '@astryxdesign/core/MultiSelector'
 import { ProgressBar } from '@astryxdesign/core/ProgressBar'
 import { Selector } from '@astryxdesign/core/Selector'
 import { Skeleton } from '@astryxdesign/core/Skeleton'
-import { Spinner } from '@astryxdesign/core/Spinner'
 import { HStack, StackItem, VStack } from '@astryxdesign/core/Stack'
 import {
   Table,
@@ -53,6 +52,7 @@ import { maskApiKey } from '@/utils/maskApiKey'
 import { getConfiguredTablePageSizeOptions } from '@/utils/tablePreferences'
 import { RowActionButton } from '~/components/common/RowActionButton'
 import { Page } from '~/components/common/Page'
+import { TableRowsSkeleton } from '~/components/common/PageSkeletons'
 import { BulkEditKeysModal } from '~/components/keys/BulkEditKeysModal'
 import { useCcSwitchImport } from '~/components/keys/CcSwitchImport'
 import { DeleteKeyDialog } from '~/components/keys/DeleteKeyDialog'
@@ -768,9 +768,7 @@ export function KeysPage() {
 
         <Card padding={0}>
           {loading && rows.length === 0 ? (
-            <Center padding={8} minHeight={400}>
-              <Spinner />
-            </Center>
+            <TableRowsSkeleton columns={6} rows={8} />
           ) : rows.length === 0 ? (
             <Center padding={8} minHeight={400}>
               {hasFilters ? (

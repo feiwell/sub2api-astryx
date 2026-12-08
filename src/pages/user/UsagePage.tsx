@@ -7,13 +7,13 @@ import { EmptyState } from '@astryxdesign/core/EmptyState'
 import { Icon } from '@astryxdesign/core/Icon'
 import { IconButton } from '@astryxdesign/core/IconButton'
 import { Pagination } from '@astryxdesign/core/Pagination'
-import { Spinner } from '@astryxdesign/core/Spinner'
 import { HStack, VStack } from '@astryxdesign/core/Stack'
 import { Tab, TabList } from '@astryxdesign/core/TabList'
 import { Text } from '@astryxdesign/core/Text'
 import { ArrowDownTrayIcon, ArrowPathIcon, InboxIcon } from '@heroicons/react/24/outline'
 import { FeatureFlags, resolveFeatureFlag } from '@/utils/featureFlags'
 import { Page } from '~/components/common/Page'
+import { TableRowsSkeleton } from '~/components/common/PageSkeletons'
 import { TableLoadingStage } from '~/components/common/TableLoadingStage'
 import { ColumnPicker, useHiddenColumns } from '~/components/usage/ColumnPicker'
 import { IpGeoBatchButton } from '~/components/usage/IpGeo'
@@ -145,18 +145,18 @@ export function UsagePage() {
             {list.rows.length === 0 ? (
               // A failed first load leaves only its banner.
               (list.isLoading || !list.hasFailed) && (
-                <Center padding={8}>
-                  {list.isLoading ? (
-                    <Spinner label={t('common.loading')} />
-                  ) : (
+                list.isLoading ? (
+                  <TableRowsSkeleton columns={6} rows={10} padded={false} />
+                ) : (
+                  <Center padding={8}>
                     <EmptyState
                       isCompact
                       headingLevel={5}
                       icon={<Icon icon={InboxIcon} size="lg" color="secondary" />}
                       title={isErrors ? t('usage.errors.empty') : t('usage.noRecords')}
                     />
-                  )}
-                </Center>
+                  </Center>
+                )
               )
             ) : isErrors ? (
               <TableLoadingStage isLoading={errors.isLoading}>

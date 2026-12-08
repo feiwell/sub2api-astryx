@@ -6,13 +6,13 @@ import { Center } from '@astryxdesign/core/Center'
 import { EmptyState } from '@astryxdesign/core/EmptyState'
 import { Icon } from '@astryxdesign/core/Icon'
 import { Pagination } from '@astryxdesign/core/Pagination'
-import { Spinner } from '@astryxdesign/core/Spinner'
 import { HStack, VStack } from '@astryxdesign/core/Stack'
 import { Table, pixel, proportional, type TableColumn } from '@astryxdesign/core/Table'
 import { Text } from '@astryxdesign/core/Text'
 import { Token } from '@astryxdesign/core/Token'
 import { EyeIcon, ShieldCheckIcon } from '@heroicons/react/24/outline'
 import { Page } from '~/components/common/Page'
+import { TableRowsSkeleton } from '~/components/common/PageSkeletons'
 import { useI18n } from '~/i18n'
 import type { AuditLog } from '@/api/admin/audit'
 import { AuditLogClearButton } from './auditLog/AuditLogClear'
@@ -141,18 +141,18 @@ export default function AdminAuditLogPage() {
           {rows.length === 0 ? (
             // A failed first load leaves only its banner.
             (list.isLoading || list.failure == null) && (
-              <Center padding={8}>
-                {list.isLoading ? (
-                  <Spinner label={t('common.loading')} />
-                ) : (
+              list.isLoading ? (
+                <TableRowsSkeleton columns={6} rows={10} padded={false} />
+              ) : (
+                <Center padding={8}>
                   <EmptyState
                     isCompact
                     headingLevel={5}
                     icon={<Icon icon={ShieldCheckIcon} size="lg" color="secondary" />}
                     title={t('admin.audit.empty')}
                   />
-                )}
-              </Center>
+                </Center>
+              )
             )
           ) : (
             <Table<Row>

@@ -13,7 +13,6 @@ import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/Segme
 import { Badge } from '@astryxdesign/core/Badge'
 import { Banner } from '@astryxdesign/core/Banner'
 import { CodeBlock } from '@astryxdesign/core/CodeBlock'
-import { Spinner } from '@astryxdesign/core/Spinner'
 import { EmptyState } from '@astryxdesign/core/EmptyState'
 import { AlertDialog } from '@astryxdesign/core/AlertDialog'
 import { Dialog, DialogHeader } from '@astryxdesign/core/Dialog'
@@ -50,6 +49,7 @@ import { getConfiguredTablePageSizeOptions } from '@/utils/tablePreferences'
 import { adminAPI } from '@/api/admin'
 import { copyToClipboard } from '~/lib/clipboard'
 import { Page } from '~/components/common/Page'
+import { TableRowsSkeleton } from '~/components/common/PageSkeletons'
 import { useI18n } from '~/i18n'
 import { toast } from '~/lib/toast'
 
@@ -1073,9 +1073,7 @@ export function AdminRedeemPage() {
         {/* Table */}
         <Card padding={0}>
           {loading && rows.length === 0 ? (
-            <Center padding={8} minHeight={400}>
-              <Spinner />
-            </Center>
+            <TableRowsSkeleton columns={6} rows={10} />
           ) : rows.length === 0 ? (
             <Center padding={8} minHeight={400}>
               <EmptyState

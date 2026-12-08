@@ -33,6 +33,7 @@ import {
 import type { DashboardStats, ModelStat, TrendDataPoint, UserSpendingRankingItem, UserUsageTrendPoint } from '@/types'
 import { TokenTrendChart } from '~/components/charts/TokenTrendChart'
 import { Page } from '~/components/common/Page'
+import { AdminDashboardBodySkeleton } from '~/components/common/PageSkeletons'
 import { useI18n } from '~/i18n'
 import { adminAPI } from '@/api/admin'
 import { toast } from '~/lib/toast'
@@ -417,9 +418,7 @@ export function AdminDashboardPage() {
           />
         </VStack>
       ) : loading ? (
-        <Center padding={10}>
-          <Spinner />
-        </Center>
+        <AdminDashboardBodySkeleton />
       ) : (
         <EmptyState headingLevel={2} title={t('admin.dashboard.failedToLoad')} />
       )}
