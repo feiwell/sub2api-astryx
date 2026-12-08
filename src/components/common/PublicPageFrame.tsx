@@ -47,7 +47,7 @@ export function PublicPageFrame({
             <TopNavHeading
               logo={
                 <img
-                  src={siteLogo || toAppPath('/brand-logo.png')}
+                  src={siteLogo || toAppPath('/brand-mascot.png')}
                   alt=""
                   width={32}
                   height={32}

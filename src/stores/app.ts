@@ -49,7 +49,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   publicSettings: null,
   publicSettingsLoaded: false,
   siteName: defaultSiteName,
-  siteLogo: toAppPath('/brand-logo.png'),
+  siteLogo: toAppPath('/brand-mascot.png'),
   siteSubtitle: '',
   docUrl: '',
   apiBaseUrl: '',
@@ -62,12 +62,12 @@ export const useAppStore = create<AppState>((set, get) => ({
     window.__APP_CONFIG__ = { ...config }
     const rawLogo = config.site_logo || ''
     const isBundledCatPng = rawLogo.startsWith('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoYAAAKG')
-    const resolvedLogo = isBundledCatPng || !rawLogo ? toAppPath('/brand-logo.png') : rawLogo
+    const resolvedLogo = isBundledCatPng || !rawLogo ? toAppPath('/brand-mascot.png') : rawLogo
     const favicon = document.querySelector<HTMLLinkElement>('link[rel="icon"]')
     if (favicon) {
       favicon.href = isBundledCatPng || !rawLogo
-        ? toAppPath('/favicon.png')
-        : sanitizeUrl(rawLogo, { allowRelative: true, allowDataUrl: true }) || toAppPath('/favicon.png')
+        ? toAppPath('/favicon-mascot.png')
+        : sanitizeUrl(rawLogo, { allowRelative: true, allowDataUrl: true }) || toAppPath('/favicon-mascot.png')
       favicon.removeAttribute('type')
     }
     set({

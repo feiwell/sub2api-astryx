@@ -116,7 +116,7 @@ export function HomePage() {
       >
         <HStack hAlign="center" padding={6}>
           <VStack gap={6} hAlign="center" maxWidth={640} paddingBlock={10}>
-            <Avatar src={siteLogo || toAppPath('/brand-logo.png')} name={siteName} size={72} shape="rounded" tooltip={false} />
+            <Avatar src={siteLogo || toAppPath('/brand-mascot.png')} name={siteName} size={72} shape="rounded" tooltip={false} />
             <VStack gap={3} hAlign="center">
               <Heading level={1} justify="center" textWrap="balance">
                 {siteName}

@@ -46,7 +46,7 @@ export function AuthLayout({
           <VStack gap={1.5} hAlign="center">
             <RouterLink to="/" className="auth-brand-link" aria-label={`${siteName} - ${t('astryx.backToHome')}`}>
               <img
-                src={siteLogo || toAppPath('/brand-logo.png')}
+                src={siteLogo || toAppPath('/brand-mascot.png')}
                 alt=""
                 width={48}
                 height={48}
