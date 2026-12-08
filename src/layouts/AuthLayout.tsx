@@ -1,13 +1,18 @@
 import { toAppPath } from '@/utils/appPath'
 import type { ReactNode } from 'react'
-import { Center } from '@astryxdesign/core/Center'
+import { Link as RouterLink } from 'react-router'
 import { Card } from '@astryxdesign/core/Card'
 import { Heading } from '@astryxdesign/core/Heading'
+import { Link } from '@astryxdesign/core/Link'
 import { Text } from '@astryxdesign/core/Text'
 import { HStack, VStack } from '@astryxdesign/core/Stack'
 import { sanitizeUrl } from '@/utils/url'
+import { useI18n } from '~/i18n'
 import { useAppStore } from '~/stores/app'
 import { ColorModeToggle, LocaleSwitcher } from './HeaderControls'
+
+const noticesPath = import.meta.env.DEV ? '/NOTICE' : '/licenses/NOTICE'
+const UPSTREAM_DEFAULT_SUBTITLE = 'Subscription to API Conversion Platform'
 
 /** Centered card frame for login / register / password pages (port of AuthLayout.vue). */
 export function AuthLayout({
@@ -21,10 +26,14 @@ export function AuthLayout({
   children: ReactNode
   footer?: ReactNode
 }) {
+  const { t, locale } = useI18n()
   const siteName = useAppStore((s) => s.siteName) || 'Sub2API'
   const siteLogo = sanitizeUrl(useAppStore((s) => s.siteLogo) || '', { allowRelative: true, allowDataUrl: true })
-  const siteSubtitle = useAppStore((s) => s.siteSubtitle) || 'Subscription to API Conversion Platform'
-  const loaded = useAppStore((s) => s.publicSettingsLoaded)
+  const rawSubtitle = useAppStore((s) => s.siteSubtitle)
+  const siteSubtitle =
+    !rawSubtitle || (rawSubtitle === UPSTREAM_DEFAULT_SUBTITLE && locale.startsWith('zh'))
+      ? t('astryx.defaultSubtitle')
+      : rawSubtitle
 
   return (
     <div className="auth-page">
@@ -32,18 +41,24 @@ export function AuthLayout({
         <LocaleSwitcher />
         <ColorModeToggle />
       </div>
-      <Center axis="both" padding={6} style={{ minHeight: '100vh' }}>
+      <div className="auth-center">
         <VStack gap={5} hAlign="center" width="100%" style={{ maxWidth: 420 }}>
-          {loaded && (
-            <VStack gap={2} hAlign="center">
-              <img src={siteLogo || toAppPath('/logo.svg')} alt="" width={48} height={48} style={{ objectFit: 'contain' }} />
+          <VStack gap={1.5} hAlign="center">
+            <RouterLink to="/" className="auth-brand-link" aria-label={`${siteName} - ${t('astryx.backToHome')}`}>
+              <img
+                src={siteLogo || toAppPath('/brand-logo.png')}
+                alt=""
+                width={48}
+                height={48}
+                style={{ objectFit: 'contain' }}
+              />
               <Heading level={2}>{siteName}</Heading>
-              <Text type="supporting" color="secondary" justify="center">
-                {siteSubtitle}
-              </Text>
-            </VStack>
-          )}
-          <Card padding={8} width="100%">
+            </RouterLink>
+            <Text type="supporting" color="secondary" justify="center">
+              {siteSubtitle}
+            </Text>
+          </VStack>
+          <Card className="auth-card" width="100%">
             <VStack gap={4} hAlign="stretch">
               <VStack gap={1} hAlign="center">
                 <Heading level={3}>{title}</Heading>
@@ -61,11 +76,16 @@ export function AuthLayout({
               {footer}
             </HStack>
           )}
-          <Text type="supporting" color="secondary">
-            &copy; {new Date().getFullYear()} {siteName}
-          </Text>
+          <HStack gap={3} vAlign="center" hAlign="center" wrap="wrap">
+            <Text type="supporting" color="secondary">
+              &copy; {new Date().getFullYear()} {siteName}
+            </Text>
+            <Link href={toAppPath(noticesPath)} type="supporting" color="secondary">
+              {t('astryx.sourceNotices')}
+            </Link>
+          </HStack>
         </VStack>
-      </Center>
+      </div>
     </div>
   )
 }

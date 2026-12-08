@@ -49,7 +49,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   publicSettings: null,
   publicSettingsLoaded: false,
   siteName: defaultSiteName,
-  siteLogo: '',
+  siteLogo: toAppPath('/brand-logo.png'),
   siteSubtitle: '',
   docUrl: '',
   apiBaseUrl: '',
@@ -60,16 +60,21 @@ export const useAppStore = create<AppState>((set, get) => ({
     const siteName = config.site_name && config.site_name !== 'Sub2API' ? config.site_name : defaultSiteName
     config = { ...config, site_name: siteName }
     window.__APP_CONFIG__ = { ...config }
+    const rawLogo = config.site_logo || ''
+    const isBundledCatPng = rawLogo.startsWith('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoYAAAKG')
+    const resolvedLogo = isBundledCatPng || !rawLogo ? toAppPath('/brand-logo.png') : rawLogo
     const favicon = document.querySelector<HTMLLinkElement>('link[rel="icon"]')
     if (favicon) {
-      favicon.href = sanitizeUrl(config.site_logo || '', { allowRelative: true, allowDataUrl: true }) || toAppPath('/logo.svg')
+      favicon.href = isBundledCatPng || !rawLogo
+        ? toAppPath('/favicon.png')
+        : sanitizeUrl(rawLogo, { allowRelative: true, allowDataUrl: true }) || toAppPath('/favicon.png')
       favicon.removeAttribute('type')
     }
     set({
       publicSettings: config,
       publicSettingsLoaded: true,
       siteName,
-      siteLogo: config.site_logo || '',
+      siteLogo: resolvedLogo,
       siteSubtitle: config.site_subtitle || '',
       docUrl: config.doc_url || '',
       apiBaseUrl: config.api_base_url || '',

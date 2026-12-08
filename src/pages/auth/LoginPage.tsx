@@ -6,7 +6,7 @@ import { Banner } from '@astryxdesign/core/Banner'
 import { Link } from '@astryxdesign/core/Link'
 import { Text } from '@astryxdesign/core/Text'
 import { HStack, VStack } from '@astryxdesign/core/Stack'
-import { EnvelopeIcon, LockClosedIcon, FingerPrintIcon } from '@heroicons/react/24/outline'
+import { EnvelopeIcon, EyeIcon, EyeSlashIcon, LockClosedIcon, FingerPrintIcon } from '@heroicons/react/24/outline'
 import { Icon } from '@astryxdesign/core/Icon'
 import {
   buildOAuthLoginStartURL,
@@ -48,6 +48,7 @@ export function LoginPage() {
   const [settingsLoaded, setSettingsLoaded] = useState(false)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [errors, setErrors] = useState({ email: '', password: '', captcha: '' })
   const [errorMessage, setErrorMessage] = useState('')
   const [isLoading, setLoading] = useState(false)
@@ -287,21 +288,30 @@ export function LoginPage() {
             hasAutoFocus
           />
           <VStack gap={1} hAlign="stretch">
-            <TextInput
-              label={t('auth.passwordLabel')}
-              type="password"
-              autoComplete="current-password"
-              placeholder={t('auth.passwordPlaceholder')}
-              startIcon={LockClosedIcon}
-              value={password}
-              onChange={(v) => {
-                setPassword(v)
-                if (errors.password) setErrors((e) => ({ ...e, password: '' }))
-              }}
-              isDisabled={authDisabled && !isLoading}
-              status={errors.password ? { type: 'error', message: errors.password } : undefined}
-             
-            />
+            <div className="password-field">
+              <TextInput
+                label={t('auth.passwordLabel')}
+                type={showPassword ? 'text' : 'password'}
+                autoComplete="current-password"
+                placeholder={t('auth.passwordPlaceholder')}
+                startIcon={LockClosedIcon}
+                value={password}
+                onChange={(v) => {
+                  setPassword(v)
+                  if (errors.password) setErrors((e) => ({ ...e, password: '' }))
+                }}
+                isDisabled={authDisabled && !isLoading}
+                status={errors.password ? { type: 'error', message: errors.password } : undefined}
+              />
+              <button
+                type="button"
+                className="password-field__toggle"
+                aria-label={showPassword ? t('astryx.proxiesAdmin.hidePassword') : t('astryx.proxiesAdmin.showPassword')}
+                onClick={() => setShowPassword((v) => !v)}
+              >
+                <Icon icon={showPassword ? EyeSlashIcon : EyeIcon} size="sm" />
+              </button>
+            </div>
             {settings?.password_reset_enabled && !settings.backend_mode_enabled && (
               <HStack justify="end">
                 <Link href="/forgot-password" type="supporting" color="secondary">

@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
+import { Icon } from '@astryxdesign/core/Icon'
 import { TextInput } from '@astryxdesign/core/TextInput'
 import { Button } from '@astryxdesign/core/Button'
 import { Banner } from '@astryxdesign/core/Banner'
 import { Link } from '@astryxdesign/core/Link'
 import { Text } from '@astryxdesign/core/Text'
 import { VStack } from '@astryxdesign/core/Stack'
-import { EnvelopeIcon, LockClosedIcon, KeyIcon, GiftIcon } from '@heroicons/react/24/outline'
+import { EnvelopeIcon, EyeIcon, EyeSlashIcon, LockClosedIcon, KeyIcon, GiftIcon } from '@heroicons/react/24/outline'
 import {
   getPublicSettings,
   sendVerifyCode,
@@ -67,8 +68,8 @@ export function RegisterPage() {
   const [errors, setErrors] = useState({ email: '', password: '', confirmPassword: '', invitationCode: '', captcha: '' })
   const [errorMessage, setErrorMessage] = useState('')
   const [isLoading, setLoading] = useState(false)
-  const [showPassword, _setShowPassword] = useState(false)
-  const [showConfirmPassword, _setShowConfirmPassword] = useState(false)
+  const [showPassword, setShowPassword] = useState(false)
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false)
 
   const captchaRef = useRef<CaptchaChallengeHandle>(null)
   const [captchaToken, setCaptchaToken] = useState('')
@@ -358,57 +359,81 @@ export function RegisterPage() {
           void handleRegister()
         }}>
         <VStack gap={4} hAlign="stretch">
-          <TextInput
-            label={t('auth.emailLabel')}
-            type="email"
-            autoComplete="email"
-            placeholder={t('auth.emailPlaceholder')}
-            startIcon={EnvelopeIcon}
-            value={email}
-            onChange={(v) => {
-              setEmail(v)
-              if (errors.email) setErrors((e) => ({ ...e, email: '' }))
-            }}
-            isDisabled={authDisabled && !isLoading}
-            status={errors.email ? { type: 'error', message: errors.email } : undefined}
-           
-            hasAutoFocus
-          />
-          <TextInput
-            label={t('auth.passwordLabel')}
-            type={showPassword ? 'text' : 'password'}
-            autoComplete="new-password"
-            placeholder={t('auth.createPasswordPlaceholder')}
-            startIcon={LockClosedIcon}
-           
-           
-            value={password}
-            onChange={(v) => {
-              setPassword(v)
-              if (errors.password) setErrors((e) => ({ ...e, password: '' }))
-            }}
-            isDisabled={authDisabled && !isLoading}
-            status={errors.password ? { type: 'error', message: errors.password } : undefined}
-            description={t('auth.passwordHint')}
-           
-          />
-          <TextInput
-            label={t('auth.confirmPassword')}
-            type={showConfirmPassword ? 'text' : 'password'}
-            autoComplete="new-password"
-            placeholder={t('auth.confirmPasswordPlaceholder')}
-            startIcon={LockClosedIcon}
-           
-           
-            value={confirmPassword}
-            onChange={(v) => {
-              setConfirmPassword(v)
-              if (errors.confirmPassword) setErrors((e) => ({ ...e, confirmPassword: '' }))
-            }}
-            isDisabled={authDisabled && !isLoading}
-            status={errors.confirmPassword ? { type: 'error', message: errors.confirmPassword } : undefined}
-           
-          />
+          <VStack gap={1} hAlign="stretch">
+            <TextInput
+              label={t('auth.emailLabel')}
+              type="email"
+              autoComplete="email"
+              placeholder={t('auth.emailPlaceholder')}
+              startIcon={EnvelopeIcon}
+              value={email}
+              onChange={(v) => {
+                setEmail(v)
+                if (errors.email) setErrors((e) => ({ ...e, email: '' }))
+              }}
+              isDisabled={authDisabled && !isLoading}
+              status={errors.email ? { type: 'error', message: errors.email } : undefined}
+              hasAutoFocus
+            />
+            {settings?.registration_email_suffix_whitelist && settings.registration_email_suffix_whitelist.length > 0 && (
+              <span className="auth-field-hint">
+                {t('astryx.emailWhitelistHint', {
+                  domains: settings.registration_email_suffix_whitelist.join(' / '),
+                })}
+              </span>
+            )}
+          </VStack>
+          <VStack gap={1} hAlign="stretch">
+            <div className="password-field">
+              <TextInput
+                label={t('auth.passwordLabel')}
+                type={showPassword ? 'text' : 'password'}
+                autoComplete="new-password"
+                placeholder={t('auth.createPasswordPlaceholder')}
+                startIcon={LockClosedIcon}
+                value={password}
+                onChange={(v) => {
+                  setPassword(v)
+                  if (errors.password) setErrors((e) => ({ ...e, password: '' }))
+                }}
+                isDisabled={authDisabled && !isLoading}
+                status={errors.password ? { type: 'error', message: errors.password } : undefined}
+              />
+              <button
+                type="button"
+                className="password-field__toggle"
+                aria-label={showPassword ? t('astryx.proxiesAdmin.hidePassword') : t('astryx.proxiesAdmin.showPassword')}
+                onClick={() => setShowPassword((v) => !v)}
+              >
+                <Icon icon={showPassword ? EyeSlashIcon : EyeIcon} size="sm" />
+              </button>
+            </div>
+            <span className="auth-field-hint">{t('auth.passwordHint')}</span>
+          </VStack>
+          <div className="password-field">
+            <TextInput
+              label={t('auth.confirmPassword')}
+              type={showConfirmPassword ? 'text' : 'password'}
+              autoComplete="new-password"
+              placeholder={t('auth.confirmPasswordPlaceholder')}
+              startIcon={LockClosedIcon}
+              value={confirmPassword}
+              onChange={(v) => {
+                setConfirmPassword(v)
+                if (errors.confirmPassword) setErrors((e) => ({ ...e, confirmPassword: '' }))
+              }}
+              isDisabled={authDisabled && !isLoading}
+              status={errors.confirmPassword ? { type: 'error', message: errors.confirmPassword } : undefined}
+            />
+            <button
+              type="button"
+              className="password-field__toggle"
+              aria-label={showConfirmPassword ? t('astryx.proxiesAdmin.hidePassword') : t('astryx.proxiesAdmin.showPassword')}
+              onClick={() => setShowConfirmPassword((v) => !v)}
+            >
+              <Icon icon={showConfirmPassword ? EyeSlashIcon : EyeIcon} size="sm" />
+            </button>
+          </div>
 
           {invitationCodeEnabled && (
             <TextInput

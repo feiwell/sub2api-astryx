@@ -32,6 +32,10 @@ export interface NavItem {
   label: string
   /** Rows nested inside a NavGroup go without an icon. */
   icon?: HeroIcon
+  /** Optional admin-supplied inline SVG markup for custom menu entries. */
+  iconSvg?: string
+  /** True when the entry wraps an external URL. */
+  isExternal?: boolean
   hideInSimpleMode?: boolean
   flag?: FeatureFlagDefinition
   /** Extra visibility check against public _settings. */
@@ -100,7 +104,13 @@ export function buildUserNav(settings: PublicSettings | null, ctx: { canUseBatch
   ]
   for (const item of settings?.custom_menu_items ?? []) {
     if (item.visibility !== 'user') continue
-    items.push({ path: `/custom/${item.id}`, label: item.label, icon: DocumentTextIcon })
+    items.push({
+      path: `/custom/${item.id}`,
+      label: item.label,
+      icon: DocumentTextIcon,
+      iconSvg: item.icon_svg?.trim() || undefined,
+      isExternal: /^https?:\/\//i.test(item.url || ''),
+    })
   }
   return items
 }

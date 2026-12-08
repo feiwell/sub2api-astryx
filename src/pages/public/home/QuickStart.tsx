@@ -5,7 +5,7 @@ import { Icon } from '@astryxdesign/core/Icon'
 import { VStack } from '@astryxdesign/core/Stack'
 import { Tab, TabList } from '@astryxdesign/core/TabList'
 import { ConfigFileBlock } from '~/components/keys/useKey/ConfigFileBlock'
-import { CLAUDE, GEMINI, GPT, type ProviderBrand } from './providerBrands'
+import { ANTIGRAVITY, CLAUDE, GEMINI, GPT, type ProviderBrand } from './providerBrands'
 
 const API_KEY_PLACEHOLDER = 'YOUR_API_KEY'
 
@@ -41,7 +41,7 @@ const SAMPLES: readonly [Sample, ...Sample[]] = [
   -H "Authorization: Bearer ${API_KEY_PLACEHOLDER}" \\
   -H "content-type: application/json" \\
   -d '{
-    "model": "gpt-5.5",
+    "model": "gpt-5.4",
     "messages": [{"role": "user", "content": "Hello"}]
   }'`,
   },
@@ -56,6 +56,20 @@ const SAMPLES: readonly [Sample, ...Sample[]] = [
     "contents": [{"parts": [{"text": "Hello"}]}]
   }'`,
   },
+  {
+    id: 'antigravity',
+    label: 'Antigravity',
+    brand: ANTIGRAVITY,
+    command: (root) => `curl ${root}/antigravity/v1/messages \\
+  -H "x-api-key: ${API_KEY_PLACEHOLDER}" \\
+  -H "anthropic-version: 2023-06-01" \\
+  -H "content-type: application/json" \\
+  -d '{
+    "model": "claude-sonnet-4-6",
+    "max_tokens": 1024,
+    "messages": [{"role": "user", "content": "Hello"}]
+  }'`,
+  },
 ]
 
 /** A sample request for each protocol, addressed to this site, behind one tab per provider. */
@@ -67,7 +81,7 @@ export function QuickStart({ apiBaseUrl, label }: { apiBaseUrl: string; label: s
   const root = (apiBaseUrl || getGatewayBaseURL()).replace(/\/v1\/?$/, '').replace(/\/+$/, '')
 
   return (
-    <Card width="100%" maxWidth={820}>
+    <Card width="100%">
       <VStack gap={4}>
         <TabList value={activeId} onChange={setActiveId} role="tablist" aria-label={label} hasDivider isFullBleed>
           {SAMPLES.map(({ id, label: name, brand }) => (

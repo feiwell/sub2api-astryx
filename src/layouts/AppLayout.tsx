@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import DOMPurify from 'dompurify'
 import { Outlet, useNavigate } from 'react-router'
 import { AppShell } from '@astryxdesign/core/AppShell'
 import { SideNav, SideNavHeading, SideNavItem, SideNavSection, useSideNavCollapse } from '@astryxdesign/core/SideNav'
@@ -12,6 +13,7 @@ import { Text } from '@astryxdesign/core/Text'
 import { VStack } from '@astryxdesign/core/Stack'
 import {
   ArrowRightStartOnRectangleIcon,
+  ArrowTopRightOnSquareIcon,
   BookOpenIcon,
   ChevronUpDownIcon,
   CubeTransparentIcon,
@@ -38,6 +40,14 @@ import { ColorModeToggle, LocaleSwitcher } from './HeaderControls'
 import { PageStage, PageTurnContext, PageTurnLink, usePageTurn, useTurnsPages, useTurnTo } from './PageTurn'
 import { toast } from '~/lib/toast'
 import { useUpdateNotice } from './useUpdateNotice'
+
+function CustomSvgIcon({ svg }: { svg: string }) {
+  const clean = useMemo(
+    () => DOMPurify.sanitize(svg, { USE_PROFILES: { svg: true } }),
+    [svg],
+  )
+  return <span className="custom-nav-svg" aria-hidden="true" dangerouslySetInnerHTML={{ __html: clean }} />
+}
 
 function SiteLogo() {
   const siteLogo = useAppStore((s) => s.siteLogo)
@@ -281,7 +291,12 @@ export function AppLayout({ children }: { children?: React.ReactNode } = {}) {
                 key={item.path}
                 as={PageTurnLink}
                 label={item.label}
-                icon={item.icon}
+                icon={item.iconSvg ? <CustomSvgIcon svg={item.iconSvg} /> : item.icon}
+                endContent={
+                  item.isExternal ? (
+                    <Icon icon={ArrowTopRightOnSquareIcon} size="xsm" color="secondary" />
+                  ) : undefined
+                }
                 href={item.path}
                 isSelected={isNavItemActive(item.path, pathname)}
               />

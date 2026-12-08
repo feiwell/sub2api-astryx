@@ -1,11 +1,10 @@
 import { useMemo } from 'react'
 import { Banner } from '@astryxdesign/core/Banner'
 import { Button } from '@astryxdesign/core/Button'
-import { Center } from '@astryxdesign/core/Center'
 import { Grid } from '@astryxdesign/core/Grid'
 import { Icon } from '@astryxdesign/core/Icon'
 import { IconButton } from '@astryxdesign/core/IconButton'
-import { Spinner } from '@astryxdesign/core/Spinner'
+import { Skeleton } from '@astryxdesign/core/Skeleton'
 import { VStack } from '@astryxdesign/core/Stack'
 import { ArrowPathIcon } from '@heroicons/react/24/outline'
 import { extractApiErrorMessage } from '@/utils/apiError'
@@ -68,10 +67,37 @@ export function DashboardPage() {
         )}
 
         {stats == null && dashboard.isStatsLoading ? (
-          // Nothing is shown before the figures were answered once, so the page does not jump when they arrive.
-          <Center padding={8}>
-            <Spinner label={t('common.loading')} />
-          </Center>
+          <VStack gap={4} aria-busy="true" aria-label={t('common.loading')}>
+            <div className="stat-grid">
+              {[0, 1, 2, 3].map((idx) => (
+                <div key={idx} className="dashboard-skeleton-card">
+                  <Skeleton width="42%" height={14} radius={1} index={idx} />
+                  <Skeleton width="68%" height={28} radius={2} index={idx + 1} />
+                  <Skeleton width="55%" height={12} radius={1} index={idx + 2} />
+                </div>
+              ))}
+            </div>
+            <div className="two-col">
+              <div className="dashboard-skeleton-card">
+                <Skeleton width="35%" height={16} radius={1} index={4} />
+                <Skeleton width="100%" height={220} radius={2} index={5} />
+              </div>
+              <div className="dashboard-skeleton-card">
+                <Skeleton width="35%" height={16} radius={1} index={6} />
+                <Skeleton width="100%" height={220} radius={2} index={7} />
+              </div>
+            </div>
+            <Grid columns={{ minWidth: 360, max: 2, repeat: 'fit' }} gap={4}>
+              <div className="dashboard-skeleton-card">
+                <Skeleton width="30%" height={16} radius={1} index={8} />
+                <Skeleton width="100%" height={160} radius={2} index={9} />
+              </div>
+              <div className="dashboard-skeleton-card">
+                <Skeleton width="30%" height={16} radius={1} index={10} />
+                <Skeleton width="100%" height={160} radius={2} index={11} />
+              </div>
+            </Grid>
+          </VStack>
         ) : (
           <>
             {stats && <StatCards stats={stats} balance={user?.balance ?? 0} isSimple={isSimple} />}

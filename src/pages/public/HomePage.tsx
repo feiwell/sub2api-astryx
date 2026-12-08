@@ -42,7 +42,7 @@ function CustomHomeHtml({ html }: { html: string }) {
  * the compact or the default landing page with docs/model-plaza entry points.
  */
 export function HomePage() {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
   const publicSettings = useAppStore((s) => s.publicSettings)
   const fetchPublicSettings = useAppStore((s) => s.fetchPublicSettings)
   const siteName = useAppStore((s) => s.siteName) || 'Sub2API'
@@ -61,7 +61,11 @@ export function HomePage() {
     document.title = `${siteName} - AI API Gateway`
   }, [siteName])
 
-  const siteSubtitle = publicSettings?.site_subtitle || 'AI API Gateway Platform'
+  const rawSubtitle = publicSettings?.site_subtitle || ''
+  const siteSubtitle =
+    !rawSubtitle || (rawSubtitle === 'Subscription to API Conversion Platform' && locale.startsWith('zh'))
+      ? t('astryx.defaultSubtitle')
+      : rawSubtitle
   // Preview builds can show the built-in landing page while using the live site settings.
   const homeContent = import.meta.env.VITE_PREVIEW_BUILTIN_HOME === 'true'
     ? ''
@@ -112,7 +116,7 @@ export function HomePage() {
       >
         <HStack hAlign="center" padding={6}>
           <VStack gap={6} hAlign="center" maxWidth={640} paddingBlock={10}>
-            <Avatar src={siteLogo || toAppPath('/logo.svg')} name={siteName} size={72} shape="rounded" tooltip={false} />
+            <Avatar src={siteLogo || toAppPath('/brand-logo.png')} name={siteName} size={72} shape="rounded" tooltip={false} />
             <VStack gap={3} hAlign="center">
               <Heading level={1} justify="center" textWrap="balance">
                 {siteName}
