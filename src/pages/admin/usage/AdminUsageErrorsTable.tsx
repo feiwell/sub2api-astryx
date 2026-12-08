@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { memo, useState } from 'react'
 import { Badge } from '@astryxdesign/core/Badge'
 import { Icon } from '@astryxdesign/core/Icon'
 import { IconButton } from '@astryxdesign/core/IconButton'
@@ -291,7 +291,7 @@ export function adminErrorColumnChoices(t: Translate): ColumnChoice[] {
  * user's email asks for that user's balance history. Sorting is done by the server: `sort.by` and what
  * `onSortChange` gives are the server's names for the order, and `onSortChange(null)` says the order was cleared.
  */
-export function AdminUsageErrorsTable({
+export const AdminUsageErrorsTable = memo(function AdminUsageErrorsTable({
   rows,
   hiddenColumns,
   sort,
@@ -346,4 +346,4 @@ export function AdminUsageErrorsTable({
       )}
     </>
   )
-}
+})

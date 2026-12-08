@@ -1,8 +1,9 @@
-import { useState, type ReactNode } from 'react'
+import { memo, useMemo, useState, type ReactNode } from 'react'
 import { Button } from '@astryxdesign/core/Button'
 import { Grid } from '@astryxdesign/core/Grid'
 import { Icon } from '@astryxdesign/core/Icon'
 import { Selector } from '@astryxdesign/core/Selector'
+import { FastSearchSelect } from '~/components/common/FastSearchSelect'
 import { HStack, VStack } from '@astryxdesign/core/Stack'
 import { TextInput } from '@astryxdesign/core/TextInput'
 import { MagnifyingGlassIcon } from '@heroicons/react/24/outline'
@@ -30,7 +31,7 @@ interface Choice {
 }
 
 /** One filter picked from a list. Its first choice, `allLabel`, is "not filtered by this" and gives null. */
-export function FilterSelect({
+export const FilterSelect = memo(function FilterSelect({
   label,
   allLabel,
   choices,
@@ -46,19 +47,30 @@ export function FilterSelect({
   hasSearch?: boolean
 }) {
   const { t } = useI18n()
+  const options = useMemo(() => [{ value: ALL, label: allLabel }, ...choices], [allLabel, choices])
+  if (hasSearch || options.length > 20) {
+    return (
+      <FastSearchSelect
+        label={label}
+        width="100%"
+        value={value ?? ALL}
+        onChange={(next) => onChange(next === ALL ? null : next)}
+        options={options}
+        searchPlaceholder={t('common.searchPlaceholder')}
+        emptySearchText={t('common.noOptionsFound')}
+      />
+    )
+  }
   return (
     <Selector
       label={label}
       width="100%"
       value={value ?? ALL}
       onChange={(next) => onChange(next === ALL ? null : next)}
-      options={[{ value: ALL, label: allLabel }, ...choices]}
-      hasSearch={hasSearch}
-      searchPlaceholder={t('common.searchPlaceholder')}
-      emptySearchText={t('common.noOptionsFound')}
+      options={options}
     />
   )
-}
+})
 
 const keyChoices = (apiKeys: ApiKey[]): Choice[] => apiKeys.map((key) => ({ value: String(key.id), label: key.name }))
 const asId = (value: string | null) => (value == null ? null : Number(value))

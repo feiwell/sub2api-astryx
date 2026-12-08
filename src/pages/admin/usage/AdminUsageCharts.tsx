@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { memo, useState } from 'react'
 import { Card } from '@astryxdesign/core/Card'
 import { Center } from '@astryxdesign/core/Center'
 import { EmptyState } from '@astryxdesign/core/EmptyState'
@@ -35,7 +35,7 @@ const ENDPOINT_SOURCES: { value: EndpointSource; labelKey: string }[] = [
  * Where everyone's usage went, by model, by group and by endpoint, and the token trend over the range. Models
  * and endpoints can be counted in three ways each; a row of any of the three opens the users behind it.
  */
-export function AdminUsageCharts({ usage }: { usage: AdminUsage }) {
+export const AdminUsageCharts = memo(function AdminUsageCharts({ usage }: { usage: AdminUsage }) {
   const { t } = useI18n()
   const [endpointSource, setEndpointSource] = useState<EndpointSource>('inbound')
   const { filters, modelSource, stats } = usage
@@ -132,4 +132,4 @@ export function AdminUsageCharts({ usage }: { usage: AdminUsage }) {
       </Card>
     </Grid>
   )
-}
+})

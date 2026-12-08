@@ -33,6 +33,7 @@ import type { Account, AccountListItem, AccountPlatform, AccountType } from '@/t
 import { listPlatformIds, platformDisplayName } from '@/constants/platformCatalog'
 import { hasLocalQuota } from './accounts/usageRules'
 import { extractApiErrorMessage } from '@/utils/apiError'
+import { FastSearchSelect } from '~/components/common/FastSearchSelect'
 import { Page } from '~/components/common/Page'
 import { getVersion, useI18n } from '~/i18n'
 import { Tooltip } from '@astryxdesign/core/Tooltip'
@@ -240,6 +241,14 @@ export function AdminAccountsPage() {
   const typeOptions = useMemo(
     () => [{ value: '', label: t('admin.accounts.allTypes') }, ...TYPES.map((v) => ({ value: v, label: typeLabel(v) }))],
     [t, typeLabel, catalogVersion],
+  )
+  const groupFilterOptions = useMemo(
+    () => [
+      { value: '', label: t('admin.accounts.allGroups') },
+      { value: 'ungrouped', label: t('admin.accounts.ungroupedGroup') },
+      ...groups.map((group) => ({ value: String(group.id), label: group.name })),
+    ],
+    [groups, t, catalogVersion],
   )
 
   // Handle search with debounce
@@ -1011,10 +1020,19 @@ export function AdminAccountsPage() {
                   options={typeOptions}
                 />
               </StackItem>
-              <Selector label={t('admin.accounts.allGroups')} value={groupFilter}
-                onChange={value => { setGroupFilter(value); setPage(1) }} options={[
-                  { value: '', label: t('admin.accounts.allGroups') }, { value: 'ungrouped', label: t('admin.accounts.ungroupedGroup') },
-                  ...groups.map(group => ({ value: String(group.id), label: group.name }))]} />
+              <StackItem size="fill">
+                <FastSearchSelect
+                  label={t('admin.accounts.allGroups')}
+                  value={groupFilter}
+                  onChange={(value) => {
+                    setGroupFilter(value)
+                    setPage(1)
+                  }}
+                  searchPlaceholder={t('common.searchPlaceholder')}
+                  emptySearchText={t('common.noOptionsFound')}
+                  options={groupFilterOptions}
+                />
+              </StackItem>
               <Selector label={t('admin.accounts.allPrivacyModes')} value={privacyFilter}
                 onChange={value => { setPrivacyFilter(value); setPage(1) }} options={[
                   { value: '', label: t('admin.accounts.allPrivacyModes') }, { value: '__unset__', label: t('admin.accounts.privacyUnset') },

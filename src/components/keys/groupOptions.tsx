@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useMemo, type ReactNode } from 'react'
 import { Badge } from '@astryxdesign/core/Badge'
 import { SelectorOption, type SelectorOptionData } from '@astryxdesign/core/Selector'
 import { HStack } from '@astryxdesign/core/Stack'
@@ -24,15 +24,21 @@ export function useGroupOptions(
   const { t } = useI18n()
   const serverUtcOffset = useAppStore((s) => s.publicSettings?.server_utc_offset)
 
-  const listed =
-    currentGroup && !groups.some((group) => group.id === currentGroup.id) ? [...groups, currentGroup] : groups
-  const groupsById = new Map(listed.map((group) => [String(group.id), group]))
+  const listed = useMemo(
+    () => (currentGroup && !groups.some((group) => group.id === currentGroup.id) ? [...groups, currentGroup] : groups),
+    [currentGroup, groups],
+  )
+  const groupsById = useMemo(() => new Map(listed.map((group) => [String(group.id), group])), [listed])
 
-  const options: SelectorOptionData[] = listed.map((group) => ({
-    value: String(group.id),
-    label: group.name,
-    description: group.description || undefined,
-  }))
+  const options = useMemo<SelectorOptionData[]>(
+    () =>
+      listed.map((group) => ({
+        value: String(group.id),
+        label: group.name,
+        description: group.description || undefined,
+      })),
+    [listed],
+  )
 
   const userRateOf = (group: Group): number | null => {
     const userRate = userGroupRates[group.id]

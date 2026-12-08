@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import { HoverCard } from '@astryxdesign/core/HoverCard'
 import { Icon } from '@astryxdesign/core/Icon'
 import { IconButton } from '@astryxdesign/core/IconButton'
@@ -274,7 +275,7 @@ export function adminUsageColumnChoices(t: Translate): ColumnChoice[] {
  * list in that order, and `onSortChange(null)` says the order was cleared. A click on a user's email asks for
  * that user's balance history.
  */
-export function AdminUsageTable({
+export const AdminUsageTable = memo(function AdminUsageTable({
   rows,
   hiddenColumns,
   sort,
@@ -311,4 +312,4 @@ export function AdminUsageTable({
       plugins={{ sort: sortPlugin }}
     />
   )
-}
+})

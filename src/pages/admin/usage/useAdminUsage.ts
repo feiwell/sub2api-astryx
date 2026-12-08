@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { startTransition, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { DashboardSnapshotV2Params, ModelStatsParams } from '@/api/admin/dashboard'
 import type { AdminUsageQueryParams, AdminUsageStatsResponse } from '@/api/admin/usage'
 import { getPersistedPageSize, setPersistedPageSize } from '@/composables/usePersistedPageSize'
@@ -214,17 +214,31 @@ export function useAdminUsage(initialFilters: () => AdminUsageFilters) {
     }
   }, [linkedUserId])
 
-  const applyFilters = (next: AdminUsageFilters) => {
-    if (next.range !== filters.range) setGranularity(granularityForRange(next.range))
-    setFilters(next)
-    setPage(1)
-  }
+  const changeFilters = useCallback((patch: Partial<AdminUsageFilters>) => {
+    startTransition(() => {
+      setFilters((current) => {
+        const next = { ...current, ...patch }
+        if (next.range !== current.range) setGranularity(granularityForRange(next.range))
+        return next
+      })
+      setPage(1)
+    })
+  }, [])
+
+  const reset = useCallback(() => {
+    startTransition(() => {
+      const next = emptyAdminUsageFilters()
+      setGranularity(granularityForRange(next.range))
+      setFilters(next)
+      setPage(1)
+    })
+  }, [])
 
   return {
     filters,
-    /** Change filters; they apply at once, from the first page. A new date range also picks its granularity. */
-    changeFilters: (patch: Partial<AdminUsageFilters>) => applyFilters({ ...filters, ...patch }),
-    reset: () => applyFilters(emptyAdminUsageFilters()),
+    /** Change filters; they apply at once in a non-blocking transition, from the first page. */
+    changeFilters,
+    reset,
     refresh: () => {
       wantsFreshStats.current = true
       setReloadTick((tick) => tick + 1)
