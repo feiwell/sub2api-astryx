@@ -9,15 +9,34 @@ describe('FastSearchSelect', () => {
     ...Array.from({ length: 150 }, (_, i) => ({ value: String(i + 1), label: `Group-${i + 1}` })),
   ]
 
-  it('mounts 0 options when closed, windows to 32 options on open, and filters across all 151 options', async () => {
+  it('positions popup directly under trigger, windows to 32 options, and filters across all 151 options', async () => {
     const onChange = vi.fn()
     const user = userEvent.setup()
     render(<FastSearchSelect label="分组" options={manyOptions} value="__all__" onChange={onChange} />)
 
     expect(screen.queryAllByRole('option')).toHaveLength(0)
 
-    await user.click(screen.getByRole('button', { name: '分组' }))
+    const trigger = screen.getByRole('button', { name: '分组' })
+    vi.spyOn(trigger, 'getBoundingClientRect').mockReturnValue({
+      x: 420,
+      y: 224,
+      left: 420,
+      top: 224,
+      right: 640,
+      bottom: 256,
+      width: 220,
+      height: 32,
+      toJSON: () => ({}),
+    })
+
+    await user.click(trigger)
     expect(screen.getAllByRole('option')).toHaveLength(32)
+
+    const listbox = screen.getByRole('listbox', { name: '分组' })
+    const popup = listbox.parentElement!
+    expect(popup.style.left).toBe('420px')
+    expect(popup.style.top).toBe('260px')
+    expect(popup.style.width).toBe('220px')
 
     const input = screen.getByRole('textbox', { name: '分组' })
     await user.type(input, 'Group-149')

@@ -666,8 +666,8 @@ body {
   --color-icon-accent: light-dark(#c02633, #f27b84);
 }
 
-/* Tactile micro-feedback on primary/secondary buttons */
-button:not(:disabled):not([aria-disabled="true"]):active {
+/* Tactile micro-feedback on standalone action buttons (never on dropdown/combobox triggers) */
+.astryx-button:not(:disabled):not([aria-disabled="true"]):not([aria-haspopup]):active {
   transform: scale(0.985);
 }
 
@@ -963,11 +963,6 @@ button:not(:disabled):not([aria-disabled="true"]):active {
   min-width: 0;
 }
 
-.fast-select-field > div {
-  width: 100%;
-  display: flex;
-}
-
 .fast-select-label {
   font-size: var(--text-label-size, 0.875rem);
   font-weight: var(--text-label-weight, 500);
@@ -1033,10 +1028,12 @@ button:not(:disabled):not([aria-disabled="true"]):active {
 .fast-select-popup {
   display: flex;
   flex-direction: column;
-  max-width: min(360px, 90vw);
   background: var(--color-background-popover);
+  border: 1px solid var(--color-border-emphasized);
   border-radius: var(--radius-container, 12px);
+  box-shadow: var(--shadow-med);
   overflow: hidden;
+  box-sizing: border-box;
 }
 
 .fast-select-search {
