@@ -1,7 +1,6 @@
 import { toAppPath } from '@/utils/appPath'
 import type { ReactNode } from 'react'
 import { TopNav, TopNavHeading } from '@astryxdesign/core/TopNav'
-import { Avatar } from '@astryxdesign/core/Avatar'
 import { IconButton } from '@astryxdesign/core/IconButton'
 import { Icon } from '@astryxdesign/core/Icon'
 import { Link } from '@astryxdesign/core/Link'
@@ -47,12 +46,12 @@ export function PublicPageFrame({
           heading={
             <TopNavHeading
               logo={
-                <Avatar
+                <img
                   src={siteLogo || toAppPath('/brand-logo.png')}
-                  name={siteName}
-                  size={32}
-                  shape="rounded"
-                  tooltip={false}
+                  alt=""
+                  width={32}
+                  height={32}
+                  style={{ objectFit: 'contain', display: 'block' }}
                 />
               }
               heading={showSiteName ? siteName : undefined}
