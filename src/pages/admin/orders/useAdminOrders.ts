@@ -21,11 +21,22 @@ const KEYWORD_DELAY_MS = 300
  * The orders as the page lists them: the filters, the page, how the last load went, and the things
  * that are done to an order straight from its row.
  */
+function initialOrderFiltersFromUrl(): OrderFilters {
+  if (typeof window === 'undefined') return emptyOrderFilters()
+  const params = new URLSearchParams(window.location.search)
+  return {
+    keyword: params.get('keyword')?.trim() || '',
+    status: params.get('status')?.trim() || '',
+    paymentType: params.get('payment_type')?.trim() || '',
+    orderType: params.get('order_type')?.trim() || '',
+  }
+}
+
 export function useAdminOrders() {
   const { t } = useI18n()
-  // What the fields hold, and what the list was last asked for.
-  const [filters, setFilters] = useState<OrderFilters>(emptyOrderFilters)
-  const [applied, setApplied] = useState<OrderFilters>(emptyOrderFilters)
+  // What the fields hold, and what the list was last asked for (seeded from URL query params if present).
+  const [filters, setFilters] = useState<OrderFilters>(initialOrderFiltersFromUrl)
+  const [applied, setApplied] = useState<OrderFilters>(initialOrderFiltersFromUrl)
   const [page, setPage] = useState(1)
   // The sizes on offer are the ones set in the system settings; the first one used is the nearest of them.
   const pageSizeOptions = useMemo(() => getConfiguredTablePageSizeOptions(), [])

@@ -34,6 +34,7 @@ import { useAdminUsageColumns } from './usage/useAdminUsageColumns'
 import { useAdminUsageErrors } from './usage/useAdminUsageErrors'
 import { useAdminUsageExport } from './usage/useAdminUsageExport'
 import { useAdminUserRanking } from './usage/useAdminUserRanking'
+import { UserBalanceDialog } from './users/UserBalanceDialog'
 import { UserBalanceHistoryDialog } from './users/UserBalanceHistoryDialog'
 
 const TABS: AdminUsageTab[] = ['usage', 'errors', 'ranking']
@@ -63,12 +64,15 @@ export function AdminUsagePage() {
     ERROR_COLUMNS_HIDDEN_BY_DEFAULT,
   )
   const [balanceUser, setBalanceUser] = useState<AdminUser | null>(null)
+  const [balanceDialogMode, setBalanceDialogMode] = useState<'add' | 'subtract' | null>(null)
+  const [historyRefreshTick, setHistoryRefreshTick] = useState(0)
   const exporter = useAdminUsageExport()
   const [isCleanupOpen, setCleanupOpen] = useState(false)
 
   const showBalanceOf = async (userId: number) => {
     try {
       // Rows of deleted users are still listed; their history can still be read.
+      setBalanceDialogMode(null)
       setBalanceUser(await adminAPI.users.getById(userId, true))
     } catch {
       toast.error(t('admin.usage.failedToLoadUser'))
@@ -215,10 +219,30 @@ export function AdminUsagePage() {
       </VStack>
 
       <UserBalanceHistoryDialog
-        isOpen={balanceUser !== null}
+        isOpen={balanceUser !== null && balanceDialogMode === null}
         user={balanceUser}
-        hideActions
+        refreshTrigger={historyRefreshTick}
         onClose={() => setBalanceUser(null)}
+        onDeposit={balanceUser?.deleted_at ? undefined : () => setBalanceDialogMode('add')}
+        onWithdraw={balanceUser?.deleted_at ? undefined : () => setBalanceDialogMode('subtract')}
+      />
+      <UserBalanceDialog
+        isOpen={balanceUser !== null && balanceDialogMode !== null}
+        user={balanceUser}
+        operation={balanceDialogMode ?? 'add'}
+        onViewHistory={() => setBalanceDialogMode(null)}
+        onClose={() => {
+          setBalanceDialogMode(null)
+          setBalanceUser(null)
+        }}
+        onSaved={() => {
+          const targetId = balanceUser?.id
+          setBalanceDialogMode(null)
+          setHistoryRefreshTick((n) => n + 1)
+          if (targetId != null) {
+            void adminAPI.users.getById(targetId, true).then(setBalanceUser).catch(() => {})
+          }
+        }}
       />
       {exporter.progress && <AdminUsageExportDialog progress={exporter.progress} onCancel={exporter.cancel} />}
       {isCleanupOpen && <AdminUsageCleanupDialog usage={usage} onClose={() => setCleanupOpen(false)} />}

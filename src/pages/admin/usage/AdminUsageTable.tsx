@@ -17,6 +17,7 @@ import { usageLogColumns } from '~/components/usage/UsageLogTable'
 import { useI18n } from '~/i18n'
 import { copyToClipboard } from '~/lib/clipboard'
 import type { UsageSort } from '~/pages/user/usage/usageQuery'
+import { AccountNewTabLink } from './AccountNewTabLink'
 import { accountBilled, modelAudit, modelSteps, sentUpstreamModel } from './adminUsageFormat'
 
 // Interfaces carry no index signature, which the table's row type asks for; a mapped copy does.
@@ -197,9 +198,7 @@ function adminColumns(t: Translate, onUserClick: (userId: number) => void): Tabl
       header: t('admin.usage.account'),
       width: proportional(1, { minWidth: 120 }),
       renderCell: (row) => (
-        <Text type="supporting" color="primary" maxLines={1} hasTruncateTooltip>
-          {row.account?.name || NO_VALUE}
-        </Text>
+        <AccountNewTabLink name={row.account?.name} accountId={row.account?.id ?? row.account_id} />
       ),
     },
     {

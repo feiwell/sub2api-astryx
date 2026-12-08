@@ -118,7 +118,9 @@ export function AdminAccountsPage() {
   const { t } = useI18n()
   const [accounts, setAccounts] = useState<AccountListItem[]>([])
   const [loading, setLoading] = useState(false)
-  const [searchQuery, setSearchQuery] = useState('')
+  const [searchQuery, setSearchQuery] = useState(() =>
+    typeof window === 'undefined' ? '' : new URLSearchParams(window.location.search).get('search')?.trim() || '',
+  )
   const [platformFilter, setPlatformFilter] = useState('')
   const [statusFilter, setStatusFilter] = useState('')
   const [typeFilter, setTypeFilter] = useState('')

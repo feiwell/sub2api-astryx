@@ -1,3 +1,4 @@
+import { toAppPath } from '@/utils/appPath'
 import { useEffect, useState } from 'react'
 import { Dialog, DialogHeader } from '@astryxdesign/core/Dialog'
 import { Layout, LayoutContent } from '@astryxdesign/core/Layout'
@@ -11,6 +12,7 @@ import { Table, pixel, type TableColumn } from '@astryxdesign/core/Table'
 import {
   MinusIcon as Minus,
   PlusIcon as Plus,
+  ReceiptPercentIcon,
 } from '@heroicons/react/24/outline'
 import { Card } from '@astryxdesign/core/Card'
 import { Spinner } from '@astryxdesign/core/Spinner'
@@ -26,8 +28,10 @@ interface UserBalanceHistoryDialogProps {
   isOpen: boolean
   user: AdminUser | null
   onClose: () => void
-  /** Hides the deposit / withdraw controls (read-only view, as in UsersView.vue). */
+  /** Hides the deposit / withdraw controls when a strict read-only view is desired. */
   hideActions?: boolean
+  /** Optional counter to force reloading history after a balance update. */
+  refreshTrigger?: number
   onDeposit?: () => void
   onWithdraw?: () => void
 }
@@ -49,6 +53,7 @@ export function UserBalanceHistoryDialog({
   user,
   onClose,
   hideActions = false,
+  refreshTrigger = 0,
   onDeposit,
   onWithdraw,
 }: UserBalanceHistoryDialogProps) {
@@ -60,8 +65,9 @@ export function UserBalanceHistoryDialog({
 
   useEffect(() => {
     if (!isOpen || !user) return
-    loadHistory()
-  }, [isOpen, user?.id, typeFilter])
+    void loadHistory()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen, user?.id, user?.balance, typeFilter, refreshTrigger])
 
   const loadHistory = async () => {
     if (!user) return
@@ -81,7 +87,7 @@ export function UserBalanceHistoryDialog({
         }))
       )
       setTotalRecharged(response.total_recharged || 0)
-    } catch (error: any) {
+    } catch {
       toast.error(t('admin.users.failedToLoad'))
     } finally {
       setLoading(false)
@@ -95,7 +101,6 @@ export function UserBalanceHistoryDialog({
     { value: 'admin_balance', label: t('admin.users.typeAdminBalance') },
   ]
 
-  /** The backend sends enum members; show them in the reader's language, passing through anything new. */
   const typeLabel = (type: string) =>
     typeOptions.find((option) => option.value === type)?.label ?? type
 
@@ -116,13 +121,13 @@ export function UserBalanceHistoryDialog({
     {
       key: 'code',
       header: t('admin.users.code'),
-      width: pixel(100),
+      width: pixel(140),
       renderCell: (row) => <Text type="code" size="sm">{row.code}</Text>,
     },
     {
       key: 'type',
       header: t('admin.users.type'),
-      width: pixel(120),
+      width: pixel(130),
       renderCell: (row) => <Badge label={typeLabel(row.type)} variant="neutral" />,
     },
     {
@@ -152,6 +157,10 @@ export function UserBalanceHistoryDialog({
     },
   ]
 
+  const ordersHref = user?.email
+    ? toAppPath(`/admin/orders?keyword=${encodeURIComponent(user.email)}`)
+    : undefined
+
   return (
     <Dialog isOpen={isOpen} onOpenChange={(open) => !open && onClose()} width={900}>
       <Layout
@@ -164,13 +173,49 @@ export function UserBalanceHistoryDialog({
         content={
           <LayoutContent>
             <VStack gap={4} hAlign="stretch">
-              <HStack gap={3} vAlign="center">
-                <Text type="supporting" weight="medium">
-                  {t('admin.users.currentBalance')}: ${user?.balance.toFixed(2) || '0.00'}
-                </Text>
-                <Text type="supporting" weight="medium" color="secondary">
-                  {t('admin.users.totalRecharged')}: ${totalRecharged.toFixed(2)}
-                </Text>
+              <HStack gap={3} vAlign="center" hAlign="between" wrap="wrap">
+                <HStack gap={3} vAlign="center" wrap="wrap">
+                  <Text type="supporting" weight="medium">
+                    {t('admin.users.currentBalance')}: ${user?.balance.toFixed(2) || '0.00'}
+                  </Text>
+                  <Text type="supporting" weight="medium" color="secondary">
+                    {t('admin.users.totalRecharged')}: ${totalRecharged.toFixed(2)}
+                  </Text>
+                </HStack>
+                {!hideActions && (
+                  <HStack gap={2} vAlign="center" wrap="wrap">
+                    {onDeposit && (
+                      <Button
+                        label={t('admin.users.deposit')}
+                        variant="primary"
+                        size="sm"
+                        icon={<Icon icon={Plus} size="sm" color="inherit" />}
+                        onClick={onDeposit}
+                      />
+                    )}
+                    {onWithdraw && (
+                      <Button
+                        label={t('admin.users.withdraw')}
+                        variant="secondary"
+                        size="sm"
+                        icon={<Icon icon={Minus} size="sm" />}
+                        onClick={onWithdraw}
+                      />
+                    )}
+                    {ordersHref && (
+                      <Button
+                        label={t('astryx.viewRechargeOrders')}
+                        tooltip={t('astryx.viewRechargeOrdersTooltip')}
+                        variant="secondary"
+                        size="sm"
+                        icon={<Icon icon={ReceiptPercentIcon} size="sm" />}
+                        href={ordersHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      />
+                    )}
+                  </HStack>
+                )}
               </HStack>
 
               <HStack gap={3} vAlign="end">
@@ -182,22 +227,6 @@ export function UserBalanceHistoryDialog({
                     options={typeOptions}
                   />
                 </StackItem>
-                {!hideActions && onDeposit && (
-                  <Button
-                    label={t('admin.users.deposit')}
-                    variant="secondary"
-                    icon={<Icon icon={Plus} size="sm" />}
-                    onClick={onDeposit}
-                  />
-                )}
-                {!hideActions && onWithdraw && (
-                  <Button
-                    label={t('admin.users.withdraw')}
-                    variant="secondary"
-                    icon={<Icon icon={Minus} size="sm" />}
-                    onClick={onWithdraw}
-                  />
-                )}
               </HStack>
 
               {loading ? (

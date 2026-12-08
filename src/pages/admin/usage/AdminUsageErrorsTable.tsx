@@ -26,6 +26,7 @@ import {
   summarizeMessage,
 } from '~/pages/admin/ops/errorLog'
 import type { UsageSort } from '~/pages/user/usage/usageQuery'
+import { AccountNewTabLink } from './AccountNewTabLink'
 
 // Interfaces carry no index signature, which the table's row type asks for; a mapped copy does.
 type Row = Pick<OpsErrorLog, keyof OpsErrorLog>
@@ -96,10 +97,8 @@ function adminErrorColumns(
       header: t('admin.ops.errorLog.account'),
       width: proportional(1, { minWidth: 120 }),
       renderCell: (row) =>
-        row.account_id ? (
-          <Text type="supporting" color="primary" wordBreak="break-all">
-            {row.account_name || `#${row.account_id}`}
-          </Text>
+        row.account_id || row.account_name ? (
+          <AccountNewTabLink name={row.account_name} accountId={row.account_id} />
         ) : (
           dash
         ),

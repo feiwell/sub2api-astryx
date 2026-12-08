@@ -986,8 +986,13 @@ export function AdminUsersPage() {
           setSelectedUser(null)
         }}
         onSaved={() => {
+          setShowBalance(false)
           loadUsers()
           setSelectedUser(null)
+        }}
+        onViewHistory={() => {
+          setShowBalance(false)
+          setShowBalanceHistory(true)
         }}
       />
 
