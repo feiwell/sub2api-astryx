@@ -8,7 +8,9 @@ import {
 } from 'react'
 import { createBrowserRouter, Navigate } from 'react-router'
 import { Center } from '@astryxdesign/core/Center'
+import { Skeleton } from '@astryxdesign/core/Skeleton'
 import { Spinner } from '@astryxdesign/core/Spinner'
+import { VStack } from '@astryxdesign/core/Stack'
 import { loadHomePage } from './loadHomePage'
 import { RouteGuard, type RouteMeta } from '~/router/RouteGuard'
 import { registerPageCode } from '~/router/pageCode'
@@ -106,10 +108,36 @@ function Loading() {
   )
 }
 
-function guarded(meta: RouteMeta, element: ReactNode) {
+function ConsolePageSkeleton() {
+  return (
+    <div className="app-page" style={{ padding: '24px' }} aria-busy="true">
+      <VStack gap={5}>
+        <VStack gap={2}>
+          <Skeleton width={180} height={26} radius={2} index={0} />
+          <Skeleton width={280} height={14} radius={1} index={1} />
+        </VStack>
+        <div className="stat-grid">
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="dashboard-skeleton-card">
+              <Skeleton width="45%" height={14} radius={1} index={i} />
+              <Skeleton width="70%" height={26} radius={2} index={i + 1} />
+            </div>
+          ))}
+        </div>
+        <div className="dashboard-skeleton-card">
+          <Skeleton width="100%" height={320} radius={2} index={4} />
+        </div>
+      </VStack>
+    </div>
+  )
+}
+
+function guarded(meta: RouteMeta, element: ReactNode, suspenseKey?: string) {
   return (
     <RouteGuard meta={meta}>
-      <Suspense fallback={<Loading />}>{element}</Suspense>
+      <Suspense key={suspenseKey} fallback={suspenseKey ? <ConsolePageSkeleton /> : <Loading />}>
+        {element}
+      </Suspense>
     </RouteGuard>
   )
 }
@@ -180,7 +208,7 @@ function shellRoute(route: { path: string; meta: RouteMeta; element: ReactNode }
   const page = isValidElement(route.element) && typeof route.element.type !== 'string' ? route.element.type : undefined
   const load = page && pageLoads.get(page)
   if (load) registerPageCode(route.path, load)
-  return { path: route.path, element: guarded(route.meta, route.element) }
+  return { path: route.path, element: guarded(route.meta, route.element, route.path) }
 }
 
 export const router = createBrowserRouter([

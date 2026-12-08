@@ -22,6 +22,7 @@ import {
 import { useI18n } from '~/i18n'
 import { VersionBadge } from '~/components/VersionBadge'
 import { RouteProgress } from '~/components/common/RouteProgress'
+import { preloadPageCode } from '~/router/pageCode'
 import { useAppStore } from '~/stores/app'
 import { useAuthStore, selectIsAdmin, selectIsSimpleMode } from '~/stores/auth'
 import { useBatchImageAccess } from '~/stores/batchImageAccess'
@@ -308,8 +309,37 @@ export function AppLayout({ children }: { children?: React.ReactNode } = {}) {
     </AppShell>
   )
 
+  // Background-warm all visible sidebar route chunks during idle time so clicking any item switches at 0ms network cost.
+  useEffect(() => {
+    const allPaths: string[] = []
+    for (const entry of adminEntries) {
+      if (isNavGroup(entry)) {
+        for (const sub of entry.items) allPaths.push(sub.path)
+      } else {
+        allPaths.push(entry.path)
+      }
+    }
+    for (const item of items) {
+      if (item.path.startsWith('/') && !item.path.startsWith('/custom/')) {
+        allPaths.push(item.path)
+      }
+    }
+    let idx = 0
+    let timer: number | undefined
+    const step = () => {
+      if (idx >= allPaths.length) return
+      const nextPath = allPaths[idx++]
+      void preloadPageCode(nextPath)
+      timer = window.setTimeout(step, 65)
+    }
+    timer = window.setTimeout(step, 500)
+    return () => {
+      if (timer !== undefined) window.clearTimeout(timer)
+    }
+  }, [adminEntries, items])
+
   return <PageTurnContext value={turnTo}>
-    <RouteProgress />
+    <RouteProgress activePath={pathname} />
     {shell}
   </PageTurnContext>
 }

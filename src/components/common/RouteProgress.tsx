@@ -1,22 +1,30 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router'
 
 /**
- * A thin bar at the top of the viewport while a page is being brought in.
- *
- * Pages are prefetched, so most navigations finish in a frame or two and the
- * bar is all the user sees of the transition — which is the point: without it a
- * slow first visit looks like a dead click.
+ * Thin progress bar at the top of the viewport. Driven by `activePath` (which updates
+ * optimistically at 0ms on sidebar click) so visual feedback begins on the click frame
+ * rather than after a lazy chunk finishes arriving.
  */
-export function RouteProgress() {
-  const { pathname } = useLocation()
-  const [visible, setVisible] = useState(false)
+export function RouteProgress({ activePath }: { activePath?: string } = {}) {
+  const location = useLocation()
+  const tracked = activePath ?? location.pathname
+  const first = useRef(true)
+  const [runKey, setRunKey] = useState(0)
 
   useEffect(() => {
-    setVisible(true)
-    const timer = window.setTimeout(() => setVisible(false), 420)
-    return () => window.clearTimeout(timer)
-  }, [pathname])
+    if (first.current) {
+      first.current = false
+      return
+    }
+    setRunKey((k) => k + 1)
+  }, [tracked])
 
-  return <div className="route-progress" data-active={visible || undefined} aria-hidden="true" />
+  useEffect(() => {
+    if (runKey === 0) return
+    const timer = window.setTimeout(() => setRunKey(0), 360)
+    return () => window.clearTimeout(timer)
+  }, [runKey])
+
+  return <div key={runKey} className="route-progress" data-active={runKey > 0 || undefined} aria-hidden="true" />
 }
