@@ -140,6 +140,8 @@ export function CompositeRoutesDialog({ group, onClose }: CompositeRoutesDialogP
     matchOptions.find((option) => option.value === matchType)?.label || matchType
   const sourceLabel = (source: string) => {
     if (source === 'route') return t('admin.groups.compositeRoutes.sources.route')
+    if (source === 'account_model') return t('admin.groups.compositeRoutes.sources.accountModel')
+    if (source === 'account_pool') return t('admin.groups.compositeRoutes.sources.accountPool')
     if (source === 'detector') return t('admin.groups.compositeRoutes.sources.detector')
     return source || '—'
   }
@@ -222,6 +224,9 @@ export function CompositeRoutesDialog({ group, onClose }: CompositeRoutesDialogP
   }
 
   const rows: RouteRow[] = routes.map((route) => ({ ...route }))
+  const candidatePlatforms = decision?.candidate_platforms ?? []
+  const hasCandidatePlatforms = candidatePlatforms.length > 0
+  const previewPlatforms = hasCandidatePlatforms ? candidatePlatforms : [decision?.target_platform ?? '']
 
   const columns: TableColumn<RouteRow>[] = [
     {
@@ -457,14 +462,21 @@ export function CompositeRoutesDialog({ group, onClose }: CompositeRoutesDialogP
                             <Badge label={sourceLabel(decision.source)} />
                           </HStack>
                           {decision.matched ? (
-                            <VStack gap={1}>
-                              <Text>
-                                {t('admin.groups.compositeRoutes.targetPlatform')}:{' '}
-                                {groupPlatformLabel(t, decision.target_platform)}
-                              </Text>
-                              <Text wordBreak="break-all">
-                                {t('admin.groups.compositeRoutes.upstreamModel')}: {decision.upstream_model}
-                              </Text>
+                            <VStack gap={2}>
+                              <VStack gap={1}>
+                                <Text type="supporting">
+                                  {t(`admin.groups.compositeRoutes.${hasCandidatePlatforms ? 'candidatePlatforms' : 'targetPlatform'}`)}
+                                </Text>
+                                <HStack gap={1} wrap="wrap">
+                                  {previewPlatforms.map(platform => (
+                                    <Badge key={platform} label={groupPlatformLabel(t, platform)} />
+                                  ))}
+                                </HStack>
+                              </VStack>
+                              <VStack gap={1}>
+                                <Text type="supporting">{t('admin.groups.compositeRoutes.upstreamModel')}</Text>
+                                <Text wordBreak="break-all">{decision.upstream_model || decision.public_model}</Text>
+                              </VStack>
                             </VStack>
                           ) : (
                             <Text type="supporting">{decision.reason}</Text>

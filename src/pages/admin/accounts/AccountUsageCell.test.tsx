@@ -6,12 +6,12 @@ import { Theme } from '@astryxdesign/core/theme'
 import { neutralTheme } from '@astryxdesign/theme-neutral/built'
 import { Table } from '@astryxdesign/core/Table'
 import { LayerProvider } from '@astryxdesign/core/Layer'
-import type { AccountListItem, AccountUsageInfo, UsageProgress } from '@/types'
+import type { AccountListItem, AccountUsageInfo, OllamaCloudUsageState, UsageProgress } from '@/types'
 import { loadNamespace, setLocale, t } from '~/i18n'
 import { formatDateTime } from '@/utils/format'
 import { ReauthAccountDialog } from './ReauthAccountDialog'
 import { AdminAccountsPage } from '../AdminAccountsPage'
-import { accountShowsInlineTodayStats, accountSupportsBatchUsage, computeLocalQuotaBars, formatUtilization, resetCountdown, usageVariant } from './usageRules'
+import { accountShowsInlineTodayStats, accountSupportsBatchUsage, computeLocalQuotaBars, ollamaCreditUtilization, parseOllamaBalance, formatUtilization, resetCountdown, usageVariant } from './usageRules'
 import { ProxyCell, PriorityCell } from './AccountOperationalCells'
 import { OllamaSettings } from './OllamaSettings'
 import { AccountUsageStore } from './useAccountUsageRow'
@@ -592,4 +592,145 @@ it('validates each Antigravity token with the chosen proxy and keeps its positio
     { position: 1, payload: { credentials: { refresh_token: 'fixture-a' } } },
     { position: 2, payload: { credentials: { refresh_token: 'fixture-b' } } },
   ])
+})
+
+
+function ollamaState(fields: Partial<OllamaCloudUsageState> = {}): OllamaCloudUsageState {
+  return { account_id: 90, eligible: true, configured: true, auto_refresh_enabled: true,
+    encryption_key_configured: true, ...fields }
+}
+
+function ollamaSnapshot(balance: string, fetchedAt = '2026-12-12T06:00:00Z') {
+  return { status: 'ok' as const, last_attempt_at: '', next_refresh_at: '', fetched_at: fetchedAt,
+    data: { balance, five_hour: { used_percent: 23 }, seven_day: { used_percent: 47 } } }
+}
+
+describe('Ollama Cloud dedicated usage', () => {
+  it.each([
+    ['$12.50', 12.5], [' USD 1,234.50 ', 1234.5], ['- $5.25', -5.25], ['+ USD $60.00', 60],
+    ['0', 0], ['', null], ['unknown', null], ['$12 extra', null], ['1e3', null], ['Infinity', null],
+  ])('parses the complete balance %s', (raw, expected) => {
+    expect(parseOllamaBalance(raw)).toBe(expected)
+  })
+
+  it.each([
+    ['$15', 60, 75], ['$80', 60, 0], ['-$5', 60, 100], ['unknown', 60, null],
+    ['$15', 0, null], ['$15', -1, null], ['$15', Number.POSITIVE_INFINITY, null], ['$15', Number.NaN, null],
+  ])('derives a bounded pool percentage from %s and %s', (balance, pool, expected) => {
+    expect(ollamaCreditUtilization(ollamaState({ mode: 'ollama_credits', monthly_credit_usd: pool,
+      snapshot: ollamaSnapshot(balance) }))).toBe(expected)
+    expect(ollamaCreditUtilization(ollamaState({ mode: 'ollama_legacy', monthly_credit_usd: pool,
+      snapshot: ollamaSnapshot(balance) }))).toBeNull()
+  })
+
+  it('renders the credit pool and freshness, hides rolling windows, and refreshes only the dedicated endpoint', async () => {
+    const state = ollamaState({ mode: 'ollama_credits', monthly_credit_usd: 60, snapshot: ollamaSnapshot('$15.00') })
+    api.refreshOllamaCloudUsage.mockResolvedValue({ ...state, snapshot: ollamaSnapshot('$30.00') })
+    const view = render(wrap(<UsageFixture initial={account(90, 'ollama_cloud', 'apikey', { ollama_cloud_usage: state })} />))
+    const scope = within(view.container)
+    bar(scope, t('admin.accounts.ollamaCloud.monthlyPoolShort'), 75)
+    expect(scope.queryByRole('progressbar', { name: '5h' })).toBeNull()
+    expect(scope.queryByRole('progressbar', { name: '7d' })).toBeNull()
+    expect(scope.getByText(`${t('admin.accounts.ollamaCloud.balance')} $15.00 / $60`)).toBeVisible()
+    expect(scope.getByText(`${t('admin.accounts.ollamaCloud.updatedAt')} ${new Date(state.snapshot!.fetched_at!).toLocaleString()}`)).toBeVisible()
+    await waitFor(() => expect(api.getBatchTodayStats).toHaveBeenCalledWith([90]))
+    fireEvent.click(scope.getByRole('button', { name: t('admin.accounts.usageWindow.activeQuery') }))
+    await waitFor(() => bar(scope, t('admin.accounts.ollamaCloud.monthlyPoolShort'), 50))
+    expect(api.refreshOllamaCloudUsage).toHaveBeenCalledWith(90)
+    expect(api.getBatchUsage).not.toHaveBeenCalled()
+    expect(api.getUsage).not.toHaveBeenCalled()
+    expect(api.queryQuota).not.toHaveBeenCalled()
+    expect(api.queryBalance).not.toHaveBeenCalled()
+  })
+
+  it.each(['unsupported_base_url', 'wrong_account_type', 'platform_not_eligible'] as const)(
+    'explains the ineligible state %s and avoids all generic quota probes', async reason => {
+      render(wrap(<UsageFixture initial={account(91, 'ollama_cloud', 'apikey', {
+        ollama_cloud_usage: ollamaState({ eligible: false, eligible_reason: reason }),
+      })} />))
+      expect(screen.getByText(t(`admin.accounts.ollamaCloud.eligibleReason.${reason}`))).toBeVisible()
+      expect(screen.queryByRole('button', { name: t('admin.accounts.usageWindow.activeQuery') })).toBeNull()
+      await waitFor(() => expect(api.getBatchTodayStats).toHaveBeenCalledWith([91]))
+      expect(api.getBatchUsage).not.toHaveBeenCalled()
+      expect(api.getUsage).not.toHaveBeenCalled()
+      expect(api.queryQuota).not.toHaveBeenCalled()
+      expect(api.queryBalance).not.toHaveBeenCalled()
+    },
+  )
+
+  it('shows raw balance and invalid freshness when the credit pool cannot be calculated', () => {
+    render(wrap(<UsageFixture initial={account(92, 'ollama_cloud', 'apikey', {
+      ollama_cloud_usage: ollamaState({ mode: 'ollama_credits', monthly_credit_usd: 60, snapshot: ollamaSnapshot('Pending', 'unparsed timestamp') }),
+    })} />))
+    expect(screen.getByText(`${t('admin.accounts.ollamaCloud.balance')} Pending / $60`)).toBeVisible()
+    expect(screen.getByText(`${t('admin.accounts.ollamaCloud.updatedAt')} unparsed timestamp`)).toBeVisible()
+    expect(screen.queryByRole('progressbar', { name: t('admin.accounts.ollamaCloud.monthlyPoolShort') })).toBeNull()
+  })
+
+  it('keeps the historical OpenAI-hosted Ollama rolling windows', async () => {
+    const view = render(wrap(<UsageFixture initial={account(93, 'openai', 'apikey', {
+      ollama_cloud_usage: ollamaState({ snapshot: ollamaSnapshot('$20') }),
+    })} />))
+    bar(within(view.container), '5h', 23)
+    bar(within(view.container), '7d', 47)
+    await waitFor(() => expect(api.getBatchTodayStats).toHaveBeenCalledWith([93]))
+    expect(api.getBatchUsage).not.toHaveBeenCalled()
+  })
+
+  it('leaves an absent native Ollama snapshot unqueried by generic quota endpoints', async () => {
+    render(wrap(<UsageFixture initial={account(94, 'ollama_cloud', 'apikey')} />))
+    await waitFor(() => expect(api.getBatchTodayStats).toHaveBeenCalledWith([94]))
+    expect(screen.getByText('—')).toBeVisible()
+    expect(api.getBatchUsage).not.toHaveBeenCalled()
+    expect(api.queryQuota).not.toHaveBeenCalled()
+    expect(api.queryBalance).not.toHaveBeenCalled()
+  })
+
+  it('hides rolling windows from the credits settings snapshot', async () => {
+    const state = ollamaState({ mode: 'ollama_credits', snapshot: ollamaSnapshot('$20') })
+    api.getOllamaCloudUsage.mockResolvedValue(state)
+    render(wrap(<OllamaSettings id={95} initial={state} onUpdated={vi.fn()} />))
+    await waitFor(() => expect(api.getOllamaCloudUsage).toHaveBeenCalledWith(95))
+    expect(screen.queryByText(/23%/)).toBeNull()
+    expect(screen.queryByText(/47%/)).toBeNull()
+    expect(screen.getByText(/\$20/)).toBeVisible()
+  })
+})
+
+describe('upstream authentication and automatic credit state', () => {
+  it.each([
+    ['access_token_expired', 'accessTokenExpired'], ['unauthenticated', 'usageAuthenticationFailed'],
+  ])('shows %s without claiming reauthorization until the backend confirms it', (code, key) => {
+    const item = account(96, 'antigravity', 'oauth')
+    const state = usage({ error: 'Quota authentication failed', error_code: code })
+    const content = (info: AccountUsageInfo) => wrap(<><UsageWarning platform="antigravity" usage={info} /><AntigravityUsage account={item} usage={info} /></>)
+    const view = render(content(state))
+    expect(within(view.container).getByRole('status')).toHaveTextContent(t(`admin.accounts.${key}`))
+    expect(screen.queryByText(t('admin.accounts.needsReauth'))).toBeNull()
+    view.rerender(content({ ...state, needs_reauth: true }))
+    expect(screen.getByText(t('admin.accounts.needsReauth'))).toBeVisible()
+    expect(within(view.container).queryByRole('status')).toBeNull()
+  })
+
+  it.each(['checking', 'available', 'resetting', 'success', 'no_credit', 'failed'] as const)(
+    'shows the automatic reset status %s with its triggering window', status => {
+      const item = account(97, 'openai', 'oauth', { extra: {
+        auto_reset_credit_enabled: true, auto_reset_credit_5h_disabled: true,
+        codex_auto_reset_credit_state: { status, trigger_window: '7d', checked_at: '2026-12-12T06:00:00Z' },
+      } })
+      render(wrap(<OpenAICredits account={item} operation={new AccountUsageStore().creditAction(97)} updated={vi.fn()} refresh={vi.fn()} />))
+      expect(screen.getByText(text => text.startsWith(t(`admin.accounts.openaiQuotaReset.autoStatus.${status === 'no_credit' ? 'noCredit' : status}`))))
+        .toHaveTextContent('7d')
+    },
+  )
+
+  it('suppresses stale automatic-reset state when disabled or unknown', () => {
+    const item = account(98, 'openai', 'oauth')
+    const op = new AccountUsageStore().creditAction(98)
+    const content = (extra: AccountListItem['extra']) => wrap(<OpenAICredits account={{ ...item, extra }} operation={op} updated={vi.fn()} refresh={vi.fn()} />)
+    const view = render(content({ auto_reset_credit_enabled: false, codex_auto_reset_credit_state: { status: 'checking', trigger_window: '5h' } }))
+    expect(screen.queryByText(/5h/)).toBeNull()
+    view.rerender(content({ auto_reset_credit_enabled: true, codex_auto_reset_credit_state: { status: 'unknown' as 'checking', trigger_window: '7d' } }))
+    expect(screen.queryByText(/7d/)).toBeNull()
+  })
 })

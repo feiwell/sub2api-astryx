@@ -103,6 +103,7 @@ const ROUTED_MODELS: Record<string, string> = {
   deepseek: 'deepseek-v4-pro',
   minimax: 'MiniMax-M3',
   opencode_go: 'glm-5.3',
+  ollama_cloud: 'gpt-oss:120b',
   composite: 'gpt-6.1-sol',
 }
 
@@ -117,6 +118,7 @@ const PLATFORM_LABELS: Record<string, string> = {
   deepseek: 'DeepSeek',
   minimax: 'MiniMax',
   opencode_go: 'OpenCode',
+  ollama_cloud: 'Ollama Cloud',
   typesafe: 'TypeSafe / Jev',
   command_code: 'Command Code',
   cline: 'Cline',

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Text } from '@astryxdesign/core/Text'
 import { Icon } from '@astryxdesign/core/Icon'
 import { IconButton } from '@astryxdesign/core/IconButton'
@@ -13,7 +13,7 @@ import { Tooltip } from '@astryxdesign/core/Tooltip'
 import { Badge } from '@astryxdesign/core/Badge'
 import { StatusDot } from '@astryxdesign/core/StatusDot'
 import { EmptyState } from '@astryxdesign/core/EmptyState'
-import { Table, proportional, pixel, useTablePagination, type TableColumn } from '@astryxdesign/core/Table'
+import { Table, proportional, pixel, useTablePagination, useTableSortable, type TableSortState, type TableColumn } from '@astryxdesign/core/Table'
 import { HStack, StackItem, VStack } from '@astryxdesign/core/Stack'
 import { Center } from '@astryxdesign/core/Center'
 import { Layout, LayoutContent } from '@astryxdesign/core/Layout'
@@ -22,6 +22,7 @@ import { MoreMenu } from '@astryxdesign/core/MoreMenu'
 import { CheckboxInput } from '@astryxdesign/core/CheckboxInput'
 import type { ISODateString } from '@astryxdesign/core/utils'
 import { adminAPI } from '@/api/admin'
+import type { BatchUserUsageStats } from '@/api/admin/dashboard'
 import type { AdminGroup, AdminUser, UserAttributeDefinition } from '@/types'
 import { formatDateTime } from '@/utils/format'
 import { Page } from '~/components/common/Page'
@@ -53,6 +54,16 @@ import {
   PencilIcon as Pencil,
   PlusIcon as Plus,
 } from '@heroicons/react/24/outline'
+
+const USAGE_COLUMNS = [
+  { key: 'usage', label: 'usage' },
+  { key: 'usage_anthropic', label: 'usageAnthropic' },
+  { key: 'usage_openai', label: 'usageOpenAI' },
+  { key: 'usage_gemini', label: 'usageGemini' },
+  { key: 'usage_antigravity', label: 'usageAntigravity' },
+] as const
+type UsageColumn = typeof USAGE_COLUMNS[number]['key']
+type UsageSort = { key: UsageColumn; metric: 'today' | 'total'; order: 'asc' | 'desc' }
 
 const PAGE_SIZE_KEY = 'admin_users_page_size'
 // Same localStorage keys as UsersView.vue, so the two frontends stay in sync.
@@ -161,10 +172,30 @@ export function AdminUsersPage() {
   })
 
   // Sorting
-  const [sortBy] = useState<string>('id')
-  const [sortOrder] = useState<'asc' | 'desc'>('desc')
+  const [sort, setSort] = useState<TableSortState>([])
+  const [usageSort, setUsageSort] = useState<UsageSort | null>(null)
+  const [usageStats, setUsageStats] = useState<Record<string, BatchUserUsageStats>>({})
+  const requestId = useRef(0)
+  const sortBy = usageSort ? `${usageSort.key}_${usageSort.metric}` : sort[0]?.sortKey ?? 'id'
+  const sortOrder = usageSort?.order ?? (sort[0]?.direction === 'ascending' ? 'asc' : 'desc')
+  const sortPlugin = useTableSortable<UserRow>({
+    sort: usageSort ? [] : sort,
+    onSortChange: next => {
+      setSort(next)
+      setUsageSort(null)
+      setPage(1)
+    },
+  })
+  const toggleUsageSort = (key: UsageColumn, metric: UsageSort['metric']) => {
+    setUsageSort(current => {
+      if (current?.key !== key || current.metric !== metric) return { key, metric, order: 'desc' }
+      return current.order === 'desc' ? { key, metric, order: 'asc' } : null
+    })
+    setPage(1)
+  }
 
   const loadUsers = useCallback(async () => {
+    const currentRequest = ++requestId.current
     setLoading(true)
     try {
       const filters: Parameters<typeof adminAPI.users.list>[2] = {
@@ -181,20 +212,33 @@ export function AdminUsersPage() {
       if (Object.keys(attrFilters).length > 0) filters.attributes = attrFilters
 
       const response = await adminAPI.users.list(page, pageSize, filters)
+      if (currentRequest !== requestId.current) return
+      setUsageStats({})
       setUsers(response.items)
       setTotal(response.total)
       setUserAttributeValues({})
     } catch (error: any) {
+      if (currentRequest !== requestId.current) return
       toast.error(t('admin.users.failedToLoad'))
       console.error('Failed to load users:', error)
     } finally {
-      setLoading(false)
+      if (currentRequest === requestId.current) setLoading(false)
     }
   }, [page, pageSize, searchQuery, roleFilter, statusFilter, sortBy, sortOrder, appliedAttributeFilters, t])
 
   useEffect(() => {
     loadUsers()
+    return () => { requestId.current += 1 }
   }, [loadUsers])
+
+  useEffect(() => {
+    if (users.length === 0) return
+    let cancelled = false
+    adminAPI.dashboard.getBatchUsersUsage(users.map(user => user.id))
+      .then(response => { if (!cancelled) setUsageStats(response.stats ?? {}) })
+      .catch(error => console.error('Failed to load user usage:', error))
+    return () => { cancelled = true }
+  }, [users])
 
   const loadAttributeDefinitions = useCallback(async () => {
     try {
@@ -361,6 +405,8 @@ export function AdminUsersPage() {
     setSearchQuery('')
     setRoleFilter('')
     setStatusFilter('')
+    setUsageSort(null)
+    setSort([])
     const cleared: AttributeFilters = {}
     for (const key of Object.keys(attributeFilters)) cleared[Number(key)] = ''
     setAttributeFilters(cleared)
@@ -535,6 +581,38 @@ export function AdminUsersPage() {
           )
         },
       },
+      ...USAGE_COLUMNS.map<TableColumn<UserRow>>(({ key, label }) => ({
+        key,
+        header: (
+          <VStack gap={1}>
+            <Text type="supporting">{t(`admin.users.columns.${label}`)}</Text>
+            <Tooltip content={t('admin.users.sortAllMatchingUsers')}>
+              <HStack gap={1} wrap="wrap">
+                {(['today', 'total'] as const).map(metric => (
+                  <Button
+                    key={metric}
+                    size="sm"
+                    variant={usageSort?.key === key && usageSort.metric === metric ? 'secondary' : 'ghost'}
+                    label={`${t(`admin.users.${metric}`)}${usageSort?.key === key && usageSort.metric === metric ? (usageSort.order === 'desc' ? ' ↓' : ' ↑') : ''}`}
+                    onClick={() => toggleUsageSort(key, metric)}
+                  />
+                ))}
+              </HStack>
+            </Tooltip>
+          </VStack>
+        ),
+        width: pixel(170),
+        renderCell: row => {
+          const stats = usageStats[row.id]
+          const values = key === 'usage' ? stats : stats?.by_platform?.find(item => item.platform === key.slice(6))
+          return (
+            <VStack gap={1}>
+              <Text type="supporting" hasTabularNumbers>{t('admin.users.today')} ${values?.today_actual_cost?.toFixed(4) ?? '—'}</Text>
+              <Text type="supporting" hasTabularNumbers>{t('admin.users.total')} ${values?.total_actual_cost?.toFixed(4) ?? '—'}</Text>
+            </VStack>
+          )
+        },
+      })),
       {
         key: 'created_at',
         header: t('admin.users.createdAt'),
@@ -655,6 +733,8 @@ export function AdminUsersPage() {
       allGroups,
       getUserGroups,
       openGroupReplace,
+      usageSort,
+      usageStats,
     ]
   )
 
@@ -816,11 +896,11 @@ export function AdminUsersPage() {
             {/* Bulk Actions */}
             {selectedIds.size > 0 && (
               <Section padding={3}>
-                <HStack gap={3} vAlign="center" hAlign="between">
+                <HStack gap={3} vAlign="center" hAlign="between" wrap="wrap">
                   <Text weight="medium">
                     {t('admin.users.bulkLimits.selectedCount', { count: selectedIds.size })}
                   </Text>
-                  <HStack gap={2}>
+                  <HStack gap={2} wrap="wrap">
                     <Button
                       label={t('admin.users.bulkLimits.action', { count: selectedIds.size })}
                       variant="secondary"
@@ -910,7 +990,7 @@ export function AdminUsersPage() {
                   data={rows}
                   columns={columns}
                   idKey="__id"
-                  plugins={{pagination: paginationPlugin}}
+                  plugins={{pagination: paginationPlugin, sortable: sortPlugin}}
                 />
               )}
               <LoadingOverlay show={loading && rows.length > 0} />

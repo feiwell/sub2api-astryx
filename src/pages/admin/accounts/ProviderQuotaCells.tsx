@@ -9,7 +9,7 @@ import { adminAPI } from '@/api/admin'
 import type { CNProviderBalanceEntry, CNProviderBalanceResult } from '@/api/admin/cnProviders'
 import { UsageProgressBar } from './UsageProgressBar'
 import { useQuotaAction } from './useQuotaAction'
-import { USAGE_CACHE_TTL_MS } from './usageRules'
+import { ollamaCreditUtilization, USAGE_CACHE_TTL_MS } from './usageRules'
 
 export type UpdateAccount = (id: number, patch: Partial<AccountListItem>) => void
 interface ProviderProps { account: AccountListItem; update: UpdateAccount }
@@ -36,11 +36,25 @@ export function ManagedProviderUsage({ account, update }: ProviderProps) {
   const action = useQuotaAction()
   const ollama = account.ollama_cloud_usage
   const go = account.opencode_go_usage
-  if (ollama?.eligible) {
+  if (ollama) {
+    if (!ollama.eligible) {
+      const reason = ollama.eligible_reason
+      return <Text type="supporting" maxLines={2} hasTruncateTooltip>{reason ? t(`admin.accounts.ollamaCloud.eligibleReason.${reason}`) : '—'}</Text>
+    }
     const data = ollama.snapshot?.data
+    const credits = ollama.mode === 'ollama_credits'
+    const utilization = ollamaCreditUtilization(ollama)
+    const pool = ollama.monthly_credit_usd
+    const poolLabel = credits && typeof pool === 'number' && Number.isFinite(pool) && pool > 0 ? ` / $${pool}` : ''
+    const fetchedAt = ollama.snapshot?.fetched_at
+    const fetchedDate = fetchedAt ? new Date(fetchedAt) : null
+    const snapshotTime = fetchedDate && !Number.isNaN(fetchedDate.getTime()) ? fetchedDate.toLocaleString() : fetchedAt
     return <>
-      {data?.five_hour && <UsageProgressBar label="5h" utilization={data.five_hour.used_percent} resetsAt={data.five_hour.reset_at} />}
-      {data?.seven_day && <UsageProgressBar label="7d" utilization={data.seven_day.used_percent} resetsAt={data.seven_day.reset_at} />}
+      {!credits && data?.five_hour && <UsageProgressBar label="5h" utilization={data.five_hour.used_percent} resetsAt={data.five_hour.reset_at} />}
+      {!credits && data?.seven_day && <UsageProgressBar label="7d" utilization={data.seven_day.used_percent} resetsAt={data.seven_day.reset_at} />}
+      {utilization !== null && <UsageProgressBar label={t('admin.accounts.ollamaCloud.monthlyPoolShort')} utilization={utilization} />}
+      {data?.balance && <Text type="supporting" maxLines={2} hasTruncateTooltip>{t('admin.accounts.ollamaCloud.balance')} {data.balance}{poolLabel}</Text>}
+      {credits && snapshotTime && <Text type="supporting" maxLines={2} hasTruncateTooltip>{t('admin.accounts.ollamaCloud.updatedAt')} {snapshotTime}</Text>}
       {ollama.snapshot?.last_error && <Text type="supporting">{ollama.snapshot.last_error}</Text>}
       {ollama.configured && <Button size="sm" variant="ghost" label={t('admin.accounts.usageWindow.activeQuery')} isDisabled={action.busy}
         onClick={() => void action.run(() => adminAPI.accounts.refreshOllamaCloudUsage(account.id), state => update(account.id, { ollama_cloud_usage: state }))} />}

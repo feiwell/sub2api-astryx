@@ -20,6 +20,7 @@ const PLATFORM_LABELS: Record<string, string> = {
   deepseek: 'DeepSeek',
   minimax: 'MiniMax',
   typesafe: 'TypeSafe / Jev',
+  ollama_cloud: 'Ollama Cloud',
 }
 
 /** These platforms come first, in this order; any other follows by name. */

@@ -155,7 +155,9 @@ export function OpenAICredits({ account, operation, updated, refresh }: OpenAICr
   const pointsHint = fetchedAt && Number.isFinite(checkedAt.getTime())
     ? [t(`${openai}.pointsTooltip`), t(`${openai}.pointsUpdatedAt`, { time: formatDateTime(checkedAt.toISOString()) })].join('\n')
     : t(`${openai}.pointsTooltip`)
-  const auto = account.extra?.auto_reset_credit_enabled === true && account.extra.codex_auto_reset_credit_state
+  const resetState = account.extra?.codex_auto_reset_credit_state
+  const auto = account.extra?.auto_reset_credit_enabled === true && resetState &&
+    ['checking', 'available', 'resetting', 'success', 'no_credit', 'failed'].includes(resetState.status ?? '') ? resetState : null
   const resetHint = account.parent_account_id != null ? 'resetTooltipShadow' : canReset ? 'resetTooltipReady' : count == null ? 'resetTooltipNeedQuery' : 'resetTooltipNoCredits'
   return <>
     <HStack gap={1} wrap="wrap">
@@ -164,7 +166,7 @@ export function OpenAICredits({ account, operation, updated, refresh }: OpenAICr
       <Button size="sm" variant="ghost" label={`${t(`${openai}.points`)} ${points}`} tooltip={pointsHint} isDisabled={busy} onClick={query} />
     </HStack>
     {expirations.length > 0 && <Tooltip content={expirations.map(at => formatDateTime(at)).join('\n')}><Text type="supporting">{t(`${openai}.expiresAt`, { time: formatDateTime(expirations[0]) })}</Text></Tooltip>}
-    {auto && auto.status && <Text type="supporting">{t(`${openai}.autoStatus.${auto.status === 'no_credit' ? 'noCredit' : auto.status}`)} {auto.trigger_window} {auto.checked_at && formatDateTime(auto.checked_at)} {auto.error_code}</Text>}
+    {auto && auto.status && <Text type="supporting" maxLines={2} hasTruncateTooltip>{t(`${openai}.autoStatus.${auto.status === 'no_credit' ? 'noCredit' : auto.status}`)} {auto.trigger_window} {auto.checked_at && formatDateTime(auto.checked_at)} {auto.error_code}</Text>}
     {message && <Text type="supporting" role="status">{message}</Text>}
     {error && <Text type="supporting" role="alert">{error}</Text>}
     <AlertDialog isOpen={confirm} onOpenChange={setConfirm} title={t(`${openai}.confirmTitle`)} description={t(`${openai}.confirmMessage`, { count: Math.max(0, (count ?? 0) - 1) })}

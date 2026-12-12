@@ -62,6 +62,7 @@ export function OllamaSettings({
     <VStack gap={2} hAlign="stretch">
       <Text weight="medium">{l('title')}</Text>
       <Text type="supporting">{l(state.configured ? 'configured' : 'notConfigured')}</Text>
+      {!state.eligible && state.eligible_reason && <Text type="supporting">{l(`eligibleReason.${state.eligible_reason}`)}</Text>}
       {!state.encryption_key_configured && <Text>{l('encryptionKeyRequired')}</Text>}
       {state.snapshot?.data && (
         <Text type="supporting">
@@ -73,7 +74,7 @@ export function OllamaSettings({
           <Text type="supporting">
             {l('status')}: {l(state.snapshot.status)}
           </Text>
-          {(['five_hour', 'seven_day'] as const).map((key) => {
+          {state.mode !== 'ollama_credits' && (['five_hour', 'seven_day'] as const).map((key) => {
             const w = state.snapshot?.data?.[key]
             return (
               w && (

@@ -43,3 +43,13 @@ it('does not impose the OpenAI OAuth restriction on other providers', async () =
   expect(await screen.findByRole('option', { name: /Setup token/ })).toBeVisible()
   expect(accounts.list).toHaveBeenCalledWith(1, 50, { platform: 'anthropic' })
 })
+
+
+it('offers native Ollama Cloud API-key accounts without an OAuth filter', async () => {
+  accounts.list.mockResolvedValue({ items: [{ ...apiKey, platform: 'ollama_cloud', name: 'Ollama credits' }, oauth] })
+  render(<MonitorAccountField accountId={null} provider="ollama_cloud" onChange={vi.fn()} showProblem={false} />)
+  fireEvent.focus(screen.getByRole('combobox'))
+  expect(await screen.findByRole('option', { name: /Ollama credits/ })).toBeVisible()
+  expect(screen.queryByRole('option', { name: /Valid OAuth/ })).toBeNull()
+  expect(accounts.list).toHaveBeenCalledWith(1, 50, { platform: 'ollama_cloud' })
+})

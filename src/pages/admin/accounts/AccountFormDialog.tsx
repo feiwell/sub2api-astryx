@@ -2,6 +2,7 @@ import {
   syncCreatedAccount,
   useUpstreamModelSync,
 } from './useUpstreamModelSync'
+import { isCustomOpenAIBaseUrl } from '@/components/account/openaiServiceTierBilling'
 import { isMultiProtocolApiKeyPlatform } from '@/components/account/credentialsBuilder'
 import {
   AdvancedAccountFields,
@@ -21,6 +22,7 @@ import { NumberInput } from '@astryxdesign/core/NumberInput'
 import { Selector, type SelectorOptionData } from '@astryxdesign/core/Selector'
 import { PlatformMarkIcon } from '~/components/common/PlatformMarkIcon'
 import { Switch } from '@astryxdesign/core/Switch'
+import { ToggleButton } from '@astryxdesign/core/ToggleButton'
 import { Text } from '@astryxdesign/core/Text'
 import { TextInput } from '@astryxdesign/core/TextInput'
 import { TextArea } from '@astryxdesign/core/TextArea'
@@ -40,6 +42,7 @@ import {
 } from './ReauthAccountDialog'
 import {
   buildAccountRequest,
+  isOllamaCreditsForm,
   supportsAccountThreshold,
   initialForm,
   limits,
@@ -92,7 +95,7 @@ export function AccountFormDialog({
   const [batch, setBatch] = useState<NumberedAuthorization[]>([])
   const oauth = form.type === 'oauth' || form.type === 'setup-token'
   const [thresholdInvalid, setThresholdInvalid] = useState(false)
-  const canSetThreshold = supportsAccountThreshold(form.platform, form.type, editing)
+  const canSetThreshold = supportsAccountThreshold(form.platform, form.type, editing) && !isOllamaCreditsForm(form)
   const cannotSaveThreshold = canSetThreshold && form.thresholdEnabled && thresholdInvalid
   const shadow = editing?.parent_account_id != null
   const draft = useMemo(
@@ -114,7 +117,13 @@ export function AccountFormDialog({
         ['anthropic', 'gemini'].includes(g.platform)),
   )
   const patch = (fields: Partial<AccountForm>) =>
-    setForm((current) => ({ ...current, ...fields }))
+    setForm((current) => {
+      const next = { ...current, ...fields }
+      if (next.platform !== 'openai' || next.type !== 'apikey' || !isCustomOpenAIBaseUrl(next.baseUrl)) {
+        next.ignoreDefaultServiceTierDowngrade = false
+      }
+      return next
+    })
   const discovery = useUpstreamModelSync(form, editing, (whitelist) =>
     patch({ whitelist }),
   )
@@ -129,7 +138,7 @@ export function AccountFormDialog({
   }
   const label = (key: string) => t(`admin.accounts.${key}`)
   const changeKind = (platform: string, type: AccountType) => {
-    const fresh = initialForm(null)
+    const fresh = initialForm(null, platform)
     setBatch([]); setAuthorization(null)
     setThresholdInvalid(false)
     setForm({
@@ -306,7 +315,7 @@ export function AccountFormDialog({
                       isDisabled={!!editing}
                       renderOption={platformOption}
                       renderValue={platformOption}
-                      options={listPlatforms().map((p) => ({
+                      options={listPlatforms().filter((p) => p.id !== 'ollama_cloud' || form.platform === 'ollama_cloud').map((p) => ({
                         value: p.id,
                         label: p.display_name,
                       }))}
@@ -330,6 +339,17 @@ export function AccountFormDialog({
                       }
                     />
                   </Grid>
+                  {!editing && (
+                    <HStack gap={2} wrap="wrap">
+                      <ToggleButton
+                        label="Ollama Cloud"
+                        isPressed={form.platform === 'ollama_cloud'}
+                        onPressedChange={(pressed) => {
+                          if (pressed) changeKind('ollama_cloud', 'apikey')
+                        }}
+                      />
+                    </HStack>
+                  )}
                 </VStack>
               </Section>
               {!shadow && (
@@ -598,7 +618,7 @@ export function AccountFormDialog({
                   )}
                 </VStack>
               </Section>
-              {supportsAccountQuota(form.type) && (
+              {supportsAccountQuota(form.type) && !isOllamaCreditsForm(form) && (
                 <Section
                   variant="transparent"
                   padding={4}
@@ -779,7 +799,7 @@ export function AccountFormDialog({
                       value={form.notes}
                       onChange={(notes) => patch({ notes })}
                     />
-                    {editing?.ollama_cloud_usage?.eligible && (
+                    {editing?.ollama_cloud_usage && (
                       <OllamaSettings
                         key={editing.id}
                         id={editing.id}

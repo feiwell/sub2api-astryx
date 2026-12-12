@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Dialog, DialogHeader } from '@astryxdesign/core/Dialog'
 import { Layout, LayoutContent, LayoutFooter } from '@astryxdesign/core/Layout'
 import { VStack, HStack } from '@astryxdesign/core/Stack'
@@ -15,6 +15,7 @@ import { useI18n } from '~/i18n'
 import { toast } from '~/lib/toast'
 import { adminAPI } from '@/api/admin'
 import type { AdminUser } from '@/types'
+import { platformQuotaPlatforms, type PlatformQuotaItem, type PlatformQuotaUpdateItem } from '@/api/admin/users'
 
 interface UserPlatformQuotaDialogProps {
   isOpen: boolean
@@ -35,6 +36,39 @@ interface QuotaRow {
   [key: string]: any
 }
 
+export function normalizePlatformQuotas(items: PlatformQuotaItem[]): QuotaRow[] {
+  const byPlatform = new Map(items.map(item => [item.platform, item]))
+  const platforms = new Set([...platformQuotaPlatforms(), ...items.map(item => item.platform)])
+  return [...platforms].map(platform => {
+    const item = byPlatform.get(platform)
+    return {
+      __id: platform,
+      platform,
+      daily_limit_usd: item?.daily_limit_usd ?? null,
+      weekly_limit_usd: item?.weekly_limit_usd ?? null,
+      monthly_limit_usd: item?.monthly_limit_usd ?? null,
+      daily_usage_usd: item?.daily_usage_usd ?? 0,
+      weekly_usage_usd: item?.weekly_usage_usd ?? 0,
+      monthly_usage_usd: item?.monthly_usage_usd ?? 0,
+    }
+  })
+}
+
+export function buildPlatformQuotaPayload(quotas: QuotaRow[]): PlatformQuotaUpdateItem[] {
+  return quotas.map(quota => {
+    const limits = [quota.daily_limit_usd, quota.weekly_limit_usd, quota.monthly_limit_usd]
+    if (limits.some(value => value != null && (!Number.isFinite(value) || value < 0))) {
+      throw new Error(quota.platform)
+    }
+    return {
+      platform: quota.platform as PlatformQuotaUpdateItem['platform'],
+      daily_limit_usd: quota.daily_limit_usd ?? null,
+      weekly_limit_usd: quota.weekly_limit_usd ?? null,
+      monthly_limit_usd: quota.monthly_limit_usd ?? null,
+    }
+  })
+}
+
 export function UserPlatformQuotaDialog({ isOpen, user, onClose, onSaved }: UserPlatformQuotaDialogProps) {
   const { t } = useI18n()
   const [loading, setLoading] = useState(false)
@@ -44,25 +78,29 @@ export function UserPlatformQuotaDialog({ isOpen, user, onClose, onSaved }: User
   const [dailyLimit, setDailyLimit] = useState<number | null>(null)
   const [weeklyLimit, setWeeklyLimit] = useState<number | null>(null)
   const [monthlyLimit, setMonthlyLimit] = useState<number | null>(null)
+  const loadId = useRef(0)
 
   useEffect(() => {
     if (!isOpen || !user) return
-    loadQuotas()
+    void loadQuotas()
+    return () => { loadId.current += 1 }
   }, [isOpen, user?.id])
 
   const loadQuotas = async () => {
     if (!user) return
+    const currentLoad = ++loadId.current
     setLoading(true)
+    setQuotas([])
+    setEditingPlatform(null)
     try {
       const response = await adminAPI.users.getPlatformQuotas(user.id)
-      setQuotas(response.platform_quotas.map(q => ({
-        __id: q.platform,
-        ...q,
-      })))
+      if (currentLoad !== loadId.current) return
+      setQuotas(normalizePlatformQuotas(response.platform_quotas ?? []))
     } catch (error: any) {
+      if (currentLoad !== loadId.current) return
       toast.error(t('admin.users.failedToLoadQuotas'))
     } finally {
-      setLoading(false)
+      if (currentLoad === loadId.current) setLoading(false)
     }
   }
 
@@ -75,24 +113,18 @@ export function UserPlatformQuotaDialog({ isOpen, user, onClose, onSaved }: User
 
   const handleSaveQuota = async () => {
     if (!user || !editingPlatform) return
+    let payload: PlatformQuotaUpdateItem[]
+    try {
+      payload = buildPlatformQuotaPayload(quotas.map(quota => quota.platform === editingPlatform
+        ? { ...quota, daily_limit_usd: dailyLimit, weekly_limit_usd: weeklyLimit, monthly_limit_usd: monthlyLimit }
+        : quota))
+    } catch (error) {
+      toast.error(t('admin.users.platformQuota.invalidNumber', { fields: (error as Error).message }))
+      return
+    }
     setSaving(true)
     try {
-      const updated = quotas.map(q =>
-        q.platform === editingPlatform
-          ? {
-              platform: q.platform,
-              daily_limit_usd: dailyLimit,
-              weekly_limit_usd: weeklyLimit,
-              monthly_limit_usd: monthlyLimit,
-            }
-          : {
-              platform: q.platform,
-              daily_limit_usd: q.daily_limit_usd,
-              weekly_limit_usd: q.weekly_limit_usd,
-              monthly_limit_usd: q.monthly_limit_usd,
-            }
-      )
-      await adminAPI.users.updatePlatformQuotas(user.id, updated as any)
+      await adminAPI.users.updatePlatformQuotas(user.id, payload)
       toast.success(t('common.success'))
       loadQuotas()
       setEditingPlatform(null)
@@ -165,24 +197,27 @@ export function UserPlatformQuotaDialog({ isOpen, user, onClose, onSaved }: User
               <VStack gap={4} hAlign="stretch">
                 <NumberInput
                   label={t('admin.users.dailyLimit')}
-                  value={dailyLimit ?? 0}
-                  onChange={(v) => setDailyLimit(v > 0 ? v : null)}
+                  value={dailyLimit}
+                  hasClear
+                  onChange={setDailyLimit}
                   min={0}
                   step={0.01}
                   description={t('admin.users.nullMeansUnlimited')}
                 />
                 <NumberInput
                   label={t('admin.users.weeklyLimit')}
-                  value={weeklyLimit ?? 0}
-                  onChange={(v) => setWeeklyLimit(v > 0 ? v : null)}
+                  value={weeklyLimit}
+                  hasClear
+                  onChange={setWeeklyLimit}
                   min={0}
                   step={0.01}
                   description={t('admin.users.nullMeansUnlimited')}
                 />
                 <NumberInput
                   label={t('admin.users.monthlyLimit')}
-                  value={monthlyLimit ?? 0}
-                  onChange={(v) => setMonthlyLimit(v > 0 ? v : null)}
+                  value={monthlyLimit}
+                  hasClear
+                  onChange={setMonthlyLimit}
                   min={0}
                   step={0.01}
                   description={t('admin.users.nullMeansUnlimited')}

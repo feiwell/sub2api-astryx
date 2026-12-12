@@ -2,6 +2,29 @@
   "schema_version": 1,
   "releases": [
     {
+      "date": "2026-12-12",
+      "title": {
+        "zh": "同步上游 v0.2.29 账户配置、额度与客户端支持",
+        "en": "Account settings, quotas and client support for v0.2.29"
+      },
+      "changes": {
+        "zh": [
+          "新增 GPT-6.3 Astra 模型，CC Switch 支持选择 Codex HTTP 或 WebSocket，更新 Codex 模型清单与客户端配置。",
+          "OpenAI 账户新增请求压缩、自定义中转服务等级计费选项，自动重置额度支持分别选择 5 小时和 7 天窗口及阈值。",
+          "Ollama Cloud 支持滚动窗口与月度信用额度模式、分协议端点和模型白名单，完善余额、额度与不可查询原因的展示。",
+          "管理员用户用量按全部匹配结果排序，代理支持名称或 IP 搜索，完善复合路由预览，并保留扩展平台的额度配置。",
+          "改进 Antigravity 令牌过期提示，更新 HTML 净化依赖。"
+        ],
+        "en": [
+          "Added GPT-6.3 Astra, Codex HTTP and WebSocket choices for CC Switch, and updated Codex model discovery and client configuration.",
+          "Added OpenAI request compression and custom-relay service-tier billing settings. Automatic credit resets now support separate 5-hour and 7-day windows and thresholds.",
+          "Added Ollama Cloud rolling-window and monthly-credit modes, per-protocol endpoints and model whitelists, with balance, quota and eligibility details.",
+          "Admin user usage sorting now covers all matching users. Proxy search supports names and IP addresses. Improved composite route previews and preservation of quotas for additional platforms.",
+          "Improved Antigravity token-expiration feedback and updated the HTML sanitization dependency."
+        ]
+      }
+    },
+    {
       "date": "2026-12-02",
       "title": {
         "zh": "同步 v0.2.27 风控、用量与账号导入",

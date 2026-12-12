@@ -23,6 +23,7 @@ import {
   openAIImageSizeTiersPayload,
   type OpenAIImageSizeTier,
 } from '@/components/account/openaiImageSizeTiers'
+import { OPENAI_IGNORE_DEFAULT_SERVICE_TIER_DOWNGRADE_EXTRA_KEY } from '@/components/account/openaiServiceTierBilling'
 import { OPENAI_WS_MODE_OFF, isOpenAIWSModeEnabled, type OpenAIWSMode } from '@/utils/openaiWsMode'
 
 /** Which accounts a bulk edit applies to: an explicit id list or the current list filters. */
@@ -77,6 +78,8 @@ export const BULK_FIELD_KEYS = [
   'openaiPassthrough',
   'openaiFlattenNamespaces',
   'openaiLongContextBilling',
+  'ignoreDefaultServiceTierDowngrade',
+  'codexRequestCompression',
   'openaiImageSizeTiers',
   'openaiEndpointCapabilities',
   'openaiResponsesMode',
@@ -118,6 +121,8 @@ export interface BulkEditForm {
   // Codex namespace tool flattening (OAuth only); off keeps tools as sent
   openaiFlattenNamespacesEnabled: boolean
   openAILongContextBillingEnabled: boolean
+  ignoreDefaultServiceTierDowngrade: boolean
+  codexRequestCompression: boolean
   openAIImageSizeTiers: OpenAIImageSizeTier[]
   openAIEndpointCapabilities: OpenAIEndpointCapability[]
   openAIResponsesMode: OpenAIResponsesMode
@@ -157,6 +162,8 @@ export const createBulkEditForm = (): BulkEditForm => ({
   openaiPassthroughEnabled: false,
   openaiFlattenNamespacesEnabled: false,
   openAILongContextBillingEnabled: false,
+  ignoreDefaultServiceTierDowngrade: false,
+  codexRequestCompression: false,
   openAIImageSizeTiers: [...OPENAI_IMAGE_SIZE_TIERS],
   openAIEndpointCapabilities: ['chat_completions', 'embeddings'],
   openAIResponsesMode: 'auto',
@@ -178,6 +185,8 @@ export const createBulkEditForm = (): BulkEditForm => ({
 /** Which platform/type-specific sections apply to the current targets. */
 export interface BulkEditCapabilities {
   allTargetsGrok: boolean
+  allTargetsOllama: boolean
+  includesOllama: boolean
   isMixedPlatform: boolean
   allOpenAIPassthroughCapable: boolean
   allOpenAIOAuth: boolean
@@ -191,6 +200,8 @@ export interface BulkEditCapabilities {
 export function resolveBulkEditCapabilities(platforms: string[], types: string[]): BulkEditCapabilities {
   const singleOpenAI = platforms.length === 1 && platforms[0] === 'openai' && types.length > 0
   return {
+    allTargetsOllama: platforms.length > 0 && platforms.every((p) => p === 'ollama_cloud'),
+    includesOllama: platforms.includes('ollama_cloud'),
     // Grok endpoint presets only when every target is a grok account
     allTargetsGrok: platforms.length > 0 && platforms.every((p) => p === 'grok'),
     isMixedPlatform: platforms.length > 1,
@@ -235,6 +246,8 @@ export function normalizeOpenAIEndpointCapabilities(values: OpenAIEndpointCapabi
 export function hasAnyBulkFieldEnabled(form: BulkEditForm, enabled: BulkEnabledFields, caps: BulkEditCapabilities) {
   return (
     enabled.baseUrl ||
+    (enabled.ignoreDefaultServiceTierDowngrade && caps.allOpenAIAPIKey) ||
+    (enabled.codexRequestCompression && caps.allOpenAIOAuth) ||
     enabled.openaiPassthrough ||
     enabled.openaiFlattenNamespaces ||
     (enabled.openaiLongContextBilling && caps.allOpenAIPassthroughCapable) ||
@@ -308,6 +321,13 @@ export function buildBulkUpdatePayload(
     const baseUrl = form.baseUrl.trim()
     if (baseUrl) {
       credentials.base_url = baseUrl
+      if (caps.allTargetsOllama) {
+        credentials.api_base_urls = {
+          chat_completions: baseUrl,
+          responses: baseUrl,
+          anthropic: baseUrl.replace(/\/v1\/?$/, '') || baseUrl,
+        }
+      }
       credentialsChanged = true
     }
   }
@@ -321,6 +341,13 @@ export function buildBulkUpdatePayload(
   // Re-check visibility: a field ticked before the targets changed must not reach non-OAuth accounts
   if (enabled.openaiFlattenNamespaces && caps.allOpenAIOAuthOnly) {
     ensureExtra().openai_responses_flatten_namespaces = form.openaiFlattenNamespacesEnabled
+  }
+
+  if (enabled.ignoreDefaultServiceTierDowngrade && caps.allOpenAIAPIKey) {
+    ensureExtra()[OPENAI_IGNORE_DEFAULT_SERVICE_TIER_DOWNGRADE_EXTRA_KEY] = form.ignoreDefaultServiceTierDowngrade
+  }
+  if (enabled.codexRequestCompression && caps.allOpenAIOAuth) {
+    ensureExtra().codex_request_compression = form.codexRequestCompression
   }
 
   if (applyOpenAILongContextBilling) {
@@ -346,6 +373,7 @@ export function buildBulkUpdatePayload(
   }
 
   if (enabled.modelRestriction && !isOpenAIModelRestrictionDisabled(form, enabled, caps)) {
+    if (caps.includesOllama) ensureExtra().allowed_models = null
     if (form.modelRestrictionMode === 'whitelist') {
       // Whitelist becomes an identity model_mapping; an empty list ("all models")
       // is sent as {} so it overrides any existing restriction.

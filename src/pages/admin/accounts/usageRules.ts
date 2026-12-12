@@ -1,4 +1,4 @@
-import type { Account } from '@/types'
+import type { Account, OllamaCloudUsageState } from '@/types'
 import { supportsAccountQuota } from '@/utils/accountQuota'
 import { isOfficialGeminiBaseUrl } from '@/utils/geminiExplicitCache'
 import { isMultiProtocolApiKeyPlatform } from '@/components/account/credentialsBuilder'
@@ -50,6 +50,7 @@ export function isGeminiVertex(account: UsageAccount): boolean {
 export function accountShowsUsageWindows(account: UsageAccount): boolean {
   // Gemini: local usage windows are always computable from DB logs (simulated quotas)
   if (account.platform === 'gemini') return !isGeminiThirdPartyApiKey(account)
+  if (account.platform === 'ollama_cloud' && account.type === 'apikey') return false
   // Multi-protocol API Key providers probe their own quota / balance cells
   if (isMultiProtocolApiKeyPlatform(account.platform)) return true
   return account.type === 'oauth' || account.type === 'setup-token'
@@ -202,4 +203,25 @@ export function formatRemaining(countdown: Extract<ResetCountdown, { kind: 'rema
   if (days > 0) return `${days}d ${hours}h`
   if (hours > 0) return `${hours}h ${minutes}m`
   return `${minutes}m`
+}
+
+/** Parse the provider's formatted USD balance while retaining invalid values as unknown. */
+export function parseOllamaBalance(raw: string | undefined): number | null {
+  if (!raw) return null
+  const amount = raw.trim()
+    .replace(/^([+-])\s*/, '$1')
+    .replace(/^([+-]?)USD\s*/i, '$1')
+    .replace(/^([+-]?)\$\s*/, '$1')
+    .replace(/,/g, '')
+    .trim()
+  if (!/^[+-]?\d+(?:\.\d+)?$/.test(amount)) return null
+  const balance = Number(amount)
+  return Number.isFinite(balance) ? balance : null
+}
+
+export function ollamaCreditUtilization(state: OllamaCloudUsageState): number | null {
+  const pool = state.monthly_credit_usd
+  const balance = parseOllamaBalance(state.snapshot?.data?.balance)
+  if (state.mode !== 'ollama_credits' || typeof pool !== 'number' || !Number.isFinite(pool) || pool <= 0 || balance === null) return null
+  return Math.min(100, Math.max(0, (pool - balance) / pool * 100))
 }

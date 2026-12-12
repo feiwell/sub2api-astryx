@@ -547,6 +547,38 @@ export function BulkEditAccountsDialog({ isOpen, target, onClose, onUpdated }: B
                   </FieldSection>
                 )}
 
+                {caps.allOpenAIAPIKey && (
+                  <FieldSection
+                    title={t('admin.accounts.openai.ignoreDefaultServiceTierDowngrade')}
+                    description={t('admin.accounts.openai.ignoreDefaultServiceTierDowngradeDesc')}
+                    enabled={enabled.ignoreDefaultServiceTierDowngrade}
+                    onEnabledChange={toggle('ignoreDefaultServiceTierDowngrade')}
+                  >
+                    <Switch
+                      label={t('admin.accounts.openai.ignoreDefaultServiceTierDowngrade')}
+                      value={form.ignoreDefaultServiceTierDowngrade}
+                      isDisabled={!enabled.ignoreDefaultServiceTierDowngrade}
+                      onChange={(ignoreDefaultServiceTierDowngrade) => patch({ ignoreDefaultServiceTierDowngrade })}
+                    />
+                    <Text type="supporting">{t('admin.accounts.openai.ignoreDefaultServiceTierDowngradeCustomBaseUrlHint')}</Text>
+                  </FieldSection>
+                )}
+                {caps.allOpenAIOAuth && (
+                  <FieldSection
+                    title={t('admin.accounts.openai.codexRequestCompression')}
+                    description={t('admin.accounts.openai.codexRequestCompressionDesc')}
+                    enabled={enabled.codexRequestCompression}
+                    onEnabledChange={toggle('codexRequestCompression')}
+                  >
+                    <Switch
+                      label={t('admin.accounts.openai.codexRequestCompression')}
+                      value={form.codexRequestCompression}
+                      isDisabled={!enabled.codexRequestCompression}
+                      onChange={(codexRequestCompression) => patch({ codexRequestCompression })}
+                    />
+                  </FieldSection>
+                )}
+
                 {/* OpenAI images: size tier routing */}
                 {caps.allOpenAIPassthroughCapable && (
                   <FieldSection

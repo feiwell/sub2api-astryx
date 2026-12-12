@@ -145,7 +145,10 @@ async function renderKeys() {
 }
 
 describe('KeysPage', () => {
-  afterEach(() => vi.unstubAllGlobals())
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    vi.restoreAllMocks()
+  })
 
   beforeEach(() => {
     api.list.mockResolvedValue({ items: mockApiKeys, total: mockApiKeys.length, page: 1, page_size: 20, pages: 1 })
@@ -294,4 +297,82 @@ describe('KeysPage', () => {
       1, 20, expect.objectContaining({ status: 'inactive' }), { signal: expect.any(AbortSignal) },
     ))
   })
+
+  it.each([
+    ['codexHttp', false],
+    ['codexWebSocket', true],
+  ] as const)('imports OpenAI through the selected %s transport', async (label, supportsWebSockets) => {
+    const user = userEvent.setup()
+    const open = vi.spyOn(window, 'open').mockImplementation(() => null)
+    api.list.mockResolvedValue({
+      items: [{ ...mockApiKeys[0], group: mockGroups[0] }],
+      total: 1, page: 1, page_size: 20, pages: 1,
+    })
+    api.getPublicSettings.mockResolvedValue({ site_name: 'Astryx', api_base_url: 'https://gateway.example.test/prefix/' })
+    const row = await renderKeys()
+    await user.click(within(row).getByRole('button', { name: 'keys.importToCcSwitch' }))
+    const dialog = await screen.findByRole('dialog', { name: 'keys.ccsClientSelect.transportTitle' })
+    expect(open).not.toHaveBeenCalled()
+    expect(within(dialog).queryByText('keys.ccsClientSelect.description')).not.toBeInTheDocument()
+    await user.click(within(dialog).getByRole('button', { name: `keys.ccsClientSelect.${label}` }))
+    expect(open).toHaveBeenCalledTimes(1)
+    const [deeplink, target] = open.mock.calls[0]
+    const params = new URL(String(deeplink)).searchParams
+    expect(target).toBe('_self')
+    expect(params.get('app')).toBe('codex')
+    expect(params.get('endpoint')).toBe('https://gateway.example.test/prefix')
+    expect(params.get('name')).toBe('Astryx')
+    const config = JSON.parse(atob(params.get('config')!)).config as string
+    expect(config).toContain(`supports_websockets = ${supportsWebSockets}`)
+    expect(config).toContain('base_url = "https://gateway.example.test/prefix"')
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    open.mockRestore()
+  })
+
+  it.each([
+    ['claudeCode', 'claude'],
+    ['geminiCli', 'gemini'],
+  ])('keeps the Antigravity %s import choice', async (label, app) => {
+    const user = userEvent.setup()
+    const open = vi.spyOn(window, 'open').mockImplementation(() => null)
+    api.list.mockResolvedValue({
+      items: [{ ...mockApiKeys[0], group: { ...mockGroups[0], platform: 'antigravity' } }],
+      total: 1, page: 1, page_size: 20, pages: 1,
+    })
+    const row = await renderKeys()
+    await user.click(within(row).getByRole('button', { name: 'keys.importToCcSwitch' }))
+    const dialog = await screen.findByRole('dialog', { name: 'keys.ccsClientSelect.title' })
+    expect(within(dialog).getByText('keys.ccsClientSelect.description')).toBeVisible()
+    expect(open).not.toHaveBeenCalled()
+    await user.click(within(dialog).getByRole('button', { name: `keys.ccsClientSelect.${label}` }))
+    const params = new URL(String(open.mock.calls[0][0])).searchParams
+    expect(params.get('app')).toBe(app)
+    expect(params.get('endpoint')).toBe('https://app.example.test/antigravity')
+    expect(params.has('config')).toBe(false)
+    open.mockRestore()
+  })
+
+  it('cancels an OpenAI import and allows direct Gemini import afterwards', async () => {
+    const user = userEvent.setup()
+    const open = vi.spyOn(window, 'open').mockImplementation(() => null)
+    api.list.mockResolvedValue({
+      items: [
+        { ...mockApiKeys[0], group: mockGroups[0] },
+        { ...mockApiKeys[1], group: { ...mockGroups[0], platform: 'gemini' } },
+      ],
+      total: 2, page: 1, page_size: 20, pages: 1,
+    })
+    const row = await renderKeys()
+    await user.click(within(row).getByRole('button', { name: 'keys.importToCcSwitch' }))
+    const dialog = await screen.findByRole('dialog', { name: 'keys.ccsClientSelect.transportTitle' })
+    await user.click(within(dialog).getByRole('button', { name: 'common.cancel' }))
+    expect(open).not.toHaveBeenCalled()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    const geminiRow = await findKeyRow('Test Key 2')
+    await user.click(within(geminiRow).getByRole('button', { name: 'keys.importToCcSwitch' }))
+    expect(new URL(String(open.mock.calls[0][0])).searchParams.get('app')).toBe('gemini')
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    open.mockRestore()
+  })
+
 })

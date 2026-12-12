@@ -18,7 +18,7 @@ export function AccountUsageCell(props: UsageCellProps & { update: UpdateAccount
   const remote = accountSupportsBatchUsage(account)
   const local = accountShowsInlineTodayStats(account)
   const { data, active, visible, ref } = useAccountUsageRow(props, remote, local)
-  const managed = account.ollama_cloud_usage?.eligible || account.opencode_go_usage?.eligible
+  const managed = !!account.ollama_cloud_usage || account.opencode_go_usage?.eligible
   const multi = isMultiProtocolApiKeyPlatform(account.platform)
   const { usage, today } = data
   const showGemini = account.platform === 'gemini' && (remote || account.type === 'service_account')
@@ -30,13 +30,13 @@ export function AccountUsageCell(props: UsageCellProps & { update: UpdateAccount
     {local && data.todayError && <Text type="supporting" role="alert">{data.todayError}</Text>}
     {usage && <UsageWarning usage={usage} platform={account.platform} />}
     {showGemini && <GeminiUsage account={account} usage={usage} settled={data.usageLoaded && !data.usageLoading && !data.usageError && !usage?.error && !usage?.needs_reauth && !usage?.is_forbidden} />}
-    {(local || multi) && managed && <ManagedProviderUsage account={account} update={update} />}
+    {managed && <ManagedProviderUsage account={account} update={update} />}
     {local && today && <UsageStats stats={today} />}
     {(['daily', 'weekly', 'total'] as const).map(period => {
       const bar = bars[period]
       return bar && <UsageProgressBar key={period} label={labels[period]} {...bar} />
     })}
-    {multi && !managed && <CNProviderUsage account={account} update={update} visible={visible} lastProbe={props.lastProbe} />}
+    {multi && !managed && account.platform !== 'ollama_cloud' && <CNProviderUsage account={account} update={update} visible={visible} lastProbe={props.lastProbe} />}
     {remote && account.platform === 'anthropic' && <>
       <WindowBar label="5h" progress={usage?.five_hour} /><WindowBar label="7d" progress={usage?.seven_day} withStats={false} />
       <WindowBar label="7d S" progress={usage?.seven_day_sonnet} withStats={false} /><WindowBar label="7d F" progress={usage?.seven_day_fable} withStats={false} />
@@ -52,6 +52,6 @@ export function AccountUsageCell(props: UsageCellProps & { update: UpdateAccount
     {remote && account.platform === 'grok' && <GrokUsage id={account.id} usage={usage} refresh={active} />}
     {accountSupportsActiveUsageQuery(account) && <Button size="sm" variant="ghost" label={t('admin.accounts.usageWindow.activeQuery')}
       isDisabled={data.activeLoading} onClick={() => void active()} />}
-    {!remote && !local && !multi && <Text type="supporting">—</Text>}
+    {!managed && !remote && ((!local && !multi) || account.platform === 'ollama_cloud') && <Text type="supporting">—</Text>}
   </VStack>
 }

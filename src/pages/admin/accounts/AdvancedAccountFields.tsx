@@ -35,7 +35,8 @@ import { OPENAI_IMAGE_SIZE_TIERS } from '@/components/account/openaiImageSizeTie
 import { useI18n } from '~/i18n'
 import { HeaderOverrideRowsEditor } from './HeaderOverrideRowsEditor'
 import { ModelWhitelistField } from './ModelWhitelistField'
-import type { AccountForm } from './accountForm'
+import { isOllamaCreditsForm, type AccountForm } from './accountForm'
+import { isCustomOpenAIBaseUrl } from '@/components/account/openaiServiceTierBilling'
 
 type Props = {
   form: AccountForm
@@ -105,6 +106,65 @@ export function AdvancedAccountFields({ form: f, editing, patch }: Props) {
             />
           )}
         </>
+      )}
+      {f.platform === 'openai' && f.type === 'apikey' && !editing?.parent_account_id && isCustomOpenAIBaseUrl(f.baseUrl) && (
+        <Switch
+          label={l('openai.ignoreDefaultServiceTierDowngrade')}
+          description={l('openai.ignoreDefaultServiceTierDowngradeDesc')}
+          value={f.ignoreDefaultServiceTierDowngrade}
+          onChange={(ignoreDefaultServiceTierDowngrade) => patch({ ignoreDefaultServiceTierDowngrade })}
+        />
+      )}
+      {f.platform === 'openai' && ['oauth', 'setup-token'].includes(f.type) && !editing?.parent_account_id && (
+        <Switch
+          label={l('openai.codexRequestCompression')}
+          description={l('openai.codexRequestCompressionDesc')}
+          value={f.codexRequestCompression}
+          onChange={(codexRequestCompression) => patch({ codexRequestCompression })}
+        />
+      )}
+      {f.platform === 'openai' && f.type === 'oauth' && !editing?.parent_account_id && (
+        <VStack gap={3} hAlign="stretch">
+          <Switch
+            label={l('autoResetCredit.title')}
+            description={l('autoResetCredit.hint')}
+            value={f.autoResetCreditEnabled}
+            onChange={(autoResetCreditEnabled) => patch({ autoResetCreditEnabled })}
+          />
+          <Grid columns={{ minWidth: 220, max: 2 }} gap={3}>
+            <VStack gap={2} hAlign="stretch">
+              <CheckboxInput
+                label={l('autoResetCredit.condition5h')}
+                value={f.autoResetCredit5hSelected}
+                isDisabled={!f.autoResetCreditEnabled}
+                onChange={(autoResetCredit5hSelected) => patch({ autoResetCredit5hSelected })}
+              />
+              <NumberInput
+                label={l('autoResetCredit.threshold5h')}
+                min={0.1} max={100} step={0.1}
+                value={f.autoResetCredit5hThreshold}
+                isDisabled={!f.autoResetCreditEnabled || !f.autoResetCredit5hSelected}
+                onChange={(value) => patch({ autoResetCredit5hThreshold: value ?? NaN })}
+              />
+            </VStack>
+            <VStack gap={2} hAlign="stretch">
+              <CheckboxInput
+                label={l('autoResetCredit.condition7d')}
+                value={f.autoResetCredit7dSelected}
+                isDisabled={!f.autoResetCreditEnabled}
+                onChange={(autoResetCredit7dSelected) => patch({ autoResetCredit7dSelected })}
+              />
+              <NumberInput
+                label={l('autoResetCredit.threshold7d')}
+                min={0.1} max={100} step={0.1}
+                value={f.autoResetCredit7dThreshold}
+                isDisabled={!f.autoResetCreditEnabled || !f.autoResetCredit7dSelected}
+                onChange={(value) => patch({ autoResetCredit7dThreshold: value ?? NaN })}
+              />
+            </VStack>
+          </Grid>
+          <Text type="supporting">{l('autoResetCredit.thresholdHint')}</Text>
+        </VStack>
       )}
       {f.platform === 'antigravity' && (
         <Switch
@@ -185,6 +245,21 @@ export function ConnectionProtocolFields({ form: f, patch }: Props) {
           }
         />
       </Grid>
+      {isOllamaCreditsForm(f) && (
+        <VStack gap={2} hAlign="stretch">
+          <TextInput
+            label={l('ollamaCloud.accountMode.monthlyCreditUsd')}
+            placeholder={l('ollamaCloud.accountMode.monthlyCreditUsdPlaceholder')}
+            value={f.monthlyCreditUsd}
+            onChange={(monthlyCreditUsd) => patch({ monthlyCreditUsd })}
+          />
+          <HStack gap={2} wrap="wrap">
+            {[60, 300].map((amount) => (
+              <Button key={amount} label={`$${amount}`} onClick={() => patch({ monthlyCreditUsd: String(amount) })} />
+            ))}
+          </HStack>
+        </VStack>
+      )}
       {adaptive &&
         providerNativeProtocols(f.platform, plan).map((p) => (
           <TextInput

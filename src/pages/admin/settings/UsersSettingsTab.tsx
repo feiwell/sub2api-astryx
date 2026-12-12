@@ -13,6 +13,7 @@ import {
   appendAuthSourceDefaultsToUpdateRequest,
   buildAuthSourceDefaultsState,
   normalizePlatformQuotasMap,
+  sanitizePlatformQuotasMap,
   type AuthSourceType,
   type DefaultPlatformQuotasMap,
   type PlatformQuotaLimits,
@@ -188,7 +189,7 @@ export function UsersSettingsTab({ settings, onSave, saving }: UsersSettingsTabP
 
   const handleSave = async () => {
     const updates: Partial<SystemSettings> = {
-      default_platform_quotas: defaultPlatformQuotas,
+      default_platform_quotas: sanitizePlatformQuotasMap(defaultPlatformQuotas),
     }
 
     appendAuthSourceDefaultsToUpdateRequest(updates, authSourceDefaults)

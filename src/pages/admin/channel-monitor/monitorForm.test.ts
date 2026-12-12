@@ -239,6 +239,7 @@ describe('picking another provider', () => {
     expect(withProvider(blank, 'deepseek').endpoint).toBe('https://api.deepseek.com')
     expect(withProvider(blank, 'minimax').endpoint).toBe('https://api.minimaxi.com')
     expect(withProvider(blank, 'opencode_go').endpoint).toBe('https://opencode.ai/zen/go/v1')
+    expect(withProvider(blank, 'ollama_cloud').endpoint).toBe('https://ollama.com')
     expect(withProvider(blank, 'openai')).toMatchObject({ endpoint: '', primaryModel: '' })
   })
 

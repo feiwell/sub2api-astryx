@@ -6,6 +6,7 @@ import {
   DEFAULT_KIMI_ENDPOINT,
   DEFAULT_MINIMAX_ENDPOINT,
   DEFAULT_OPENCODE_GO_ENDPOINT,
+  DEFAULT_OLLAMA_CLOUD_ENDPOINT,
   DEFAULT_ZHIPU_ENDPOINT,
   QUOTA_ONLY_PROVIDERS,
 } from '@/constants/channelMonitor'
@@ -44,6 +45,7 @@ export const FORM_PROVIDERS: readonly Provider[] = [
   'deepseek',
   'minimax',
   'opencode_go',
+  'ollama_cloud',
 ]
 
 // What the form fills in for a provider whose address, or model, is nearly always the same.
@@ -54,6 +56,7 @@ const DEFAULT_ENDPOINTS: Partial<Record<Provider, string>> = {
   deepseek: DEFAULT_DEEPSEEK_ENDPOINT,
   minimax: DEFAULT_MINIMAX_ENDPOINT,
   opencode_go: DEFAULT_OPENCODE_GO_ENDPOINT,
+  ollama_cloud: DEFAULT_OLLAMA_CLOUD_ENDPOINT,
 }
 const DEFAULT_MODELS: Partial<Record<Provider, string>> = { grok: DEFAULT_GROK_MODEL }
 

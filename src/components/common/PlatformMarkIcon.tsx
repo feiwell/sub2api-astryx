@@ -28,7 +28,7 @@ const platformMarks = new Map<string, ProviderBrand>([
   ['anthropic', CLAUDE], ['claude', CLAUDE], ['openai', GPT], ['gpt', GPT], ['codex', GPT], ['gemini', GEMINI], ['antigravity', ANTIGRAVITY],
   ['grok', providerIcon('grok')], ['kimi', providerIcon('kimi')], ['zhipu', providerIcon('zhipu')],
   ['deepseek', providerIcon('deepseek')], ['minimax', providerIcon('minimax')],
-  ['opencode_go', providerIcon('opencode_go')], ['cline', providerIcon('cline')],
+  ['ollama_cloud', providerIcon('ollama_cloud')], ['opencode_go', providerIcon('opencode_go')], ['cline', providerIcon('cline')],
   ['command_code', CommandCode], ['typesafe', TypeSafe],
 ])
 

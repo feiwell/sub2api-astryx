@@ -180,3 +180,12 @@ it('saves hidden auto modes independently of pinned accounts and preserves the o
     codex_models_manifest_config: { ...manifest, keep_hidden_auto_modes: true },
   })))
 })
+
+it('renders the Ollama Cloud platform badge from the platform catalog', async () => {
+  api.list.mockResolvedValue({ total: 1, items: [
+    { id: 51, name: 'Ollama pool', platform: 'ollama_cloud', rate_multiplier: 1, status: 'active' },
+  ] })
+  renderGroups()
+  const row = await screen.findByRole('row', { name: /Ollama pool/ })
+  expect(within(row).getByText('Ollama Cloud')).toBeVisible()
+})

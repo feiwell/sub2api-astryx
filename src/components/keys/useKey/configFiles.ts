@@ -67,6 +67,7 @@ export function buildConfigFiles(request: ConfigRequest, t: Translate): ConfigFi
       return grokCliFiles(apiBase, apiKey, shell, t)
     case 'deepseek':
     case 'minimax':
+    case 'ollama_cloud':
     case 'composite':
       if (client === 'codex') return routedCodexFiles(apiBase, platform, codex, t)
       return claudeCodeFiles(root, apiKey, shell, t)

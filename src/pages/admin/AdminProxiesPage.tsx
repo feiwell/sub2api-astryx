@@ -1188,7 +1188,7 @@ export function AdminProxiesPage() {
   // Debounce the search box like the Vue view (300ms)
   useEffect(() => {
     const timer = setTimeout(() => {
-      setSearchQuery(searchInput)
+      setSearchQuery(searchInput.trim())
       setPage(1)
     }, 300)
     return () => clearTimeout(timer)

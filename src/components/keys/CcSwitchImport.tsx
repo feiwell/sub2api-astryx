@@ -16,12 +16,22 @@ import { toast } from '~/lib/toast'
 
 /**
  * "Import to CC Switch" for an API key row (port of KeysView.vue
- * importToCcswitch): opens the ccswitch:// deeplink; Antigravity keys first ask
- * which client (Claude Code or Gemini CLI) the provider is for.
+ * importToCcswitch): OpenAI keys choose their transport and Antigravity keys
+ * choose their client before opening the ccswitch:// deeplink.
  */
 export function useCcSwitchImport(publicSettings: PublicSettings | null) {
   const { t } = useI18n()
   const [pendingKey, setPendingKey] = useState<ApiKey | null>(null)
+  const selectingCodexTransport = pendingKey?.group?.platform === 'openai'
+  const clientOptions = selectingCodexTransport
+    ? [
+        { clientType: 'codex-http', label: 'codexHttp', icon: CommandLineIcon },
+        { clientType: 'codex-websocket', label: 'codexWebSocket', icon: CommandLineIcon },
+      ] as const
+    : [
+        { clientType: 'claude', label: 'claudeCode', icon: CommandLineIcon },
+        { clientType: 'gemini', label: 'geminiCli', icon: SparklesIcon },
+      ] as const
 
   const executeImport = (row: ApiKey, clientType: CcSwitchClientType) => {
     const deeplink = buildCcSwitchImportDeeplink({
@@ -45,7 +55,7 @@ export function useCcSwitchImport(publicSettings: PublicSettings | null) {
 
   const importKey = (row: ApiKey) => {
     const platform = row.group?.platform || 'anthropic'
-    if (platform === 'antigravity') {
+    if (platform === 'antigravity' || platform === 'openai') {
       setPendingKey(row)
       return
     }
@@ -53,41 +63,38 @@ export function useCcSwitchImport(publicSettings: PublicSettings | null) {
   }
 
   const selectClient = (clientType: CcSwitchClientType) => {
-    if (pendingKey) executeImport(pendingKey, clientType)
+    const row = pendingKey
     setPendingKey(null)
+    if (row) executeImport(row, clientType)
   }
 
   const clientSelectDialog = (
     <Dialog isOpen={pendingKey !== null} onOpenChange={(open) => !open && setPendingKey(null)} width={480}>
       <Layout
-        header={<DialogHeader title={t('keys.ccsClientSelect.title')} onOpenChange={(open) => !open && setPendingKey(null)} />}
+        header={<DialogHeader title={t(selectingCodexTransport ? 'keys.ccsClientSelect.transportTitle' : 'keys.ccsClientSelect.title')} onOpenChange={(open) => !open && setPendingKey(null)} />}
         content={
           <LayoutContent>
             <VStack gap={4}>
-              <Text color="secondary">{t('keys.ccsClientSelect.description')}</Text>
+              {!selectingCodexTransport && <Text color="secondary">{t('keys.ccsClientSelect.description')}</Text>}
               <Grid columns={2} gap={3}>
-                <ClickableCard label={t('keys.ccsClientSelect.claudeCode')} onClick={() => selectClient('claude')} padding={4}>
-                  <VStack gap={2} hAlign="center">
-                    <Icon icon={CommandLineIcon} size="lg" color="secondary" />
-                    <Text weight="medium" justify="center">
-                      {t('keys.ccsClientSelect.claudeCode')}
-                    </Text>
-                    <Text type="supporting" justify="center">
-                      {t('keys.ccsClientSelect.claudeCodeDesc')}
-                    </Text>
-                  </VStack>
-                </ClickableCard>
-                <ClickableCard label={t('keys.ccsClientSelect.geminiCli')} onClick={() => selectClient('gemini')} padding={4}>
-                  <VStack gap={2} hAlign="center">
-                    <Icon icon={SparklesIcon} size="lg" color="secondary" />
-                    <Text weight="medium" justify="center">
-                      {t('keys.ccsClientSelect.geminiCli')}
-                    </Text>
-                    <Text type="supporting" justify="center">
-                      {t('keys.ccsClientSelect.geminiCliDesc')}
-                    </Text>
-                  </VStack>
-                </ClickableCard>
+                {clientOptions.map((option) => (
+                  <ClickableCard
+                    key={option.clientType}
+                    label={t(`keys.ccsClientSelect.${option.label}`)}
+                    onClick={() => selectClient(option.clientType)}
+                    padding={4}
+                  >
+                    <VStack gap={2} hAlign="center">
+                      <Icon icon={option.icon} size="lg" color="secondary" />
+                      <Text weight="medium" justify="center">
+                        {t(`keys.ccsClientSelect.${option.label}`)}
+                      </Text>
+                      <Text type="supporting" justify="center">
+                        {t(`keys.ccsClientSelect.${option.label}Desc`)}
+                      </Text>
+                    </VStack>
+                  </ClickableCard>
+                ))}
               </Grid>
             </VStack>
           </LayoutContent>

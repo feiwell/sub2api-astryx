@@ -48,8 +48,8 @@ export function ProxyPicker({ value, onChange, proxies, label, isDisabled }: Pro
       { value: '', label: t('admin.accounts.noProxy') },
       ...proxies.map((proxy) => ({
         value: String(proxy.id),
-        label: proxy.name,
-        description: `${proxy.protocol}://${proxy.host}:${proxy.port}`,
+        label: [proxy.name, proxy.host, proxy.ip_address].filter(Boolean).join(' '),
+        description: [`${proxy.protocol}://${proxy.host}:${proxy.port}`, proxy.ip_address].filter(Boolean).join(' · '),
       })),
     ],
     [proxies, t],
@@ -88,6 +88,9 @@ export function ProxyPicker({ value, onChange, proxies, label, isDisabled }: Pro
           searchPlaceholder={t('admin.proxies.searchProxies')}
           emptySearchText={t('common.noOptionsFound')}
           isDisabled={isDisabled}
+          renderValue={(option) => (
+            <SelectorOption label={proxyById.get(option.value)?.name ?? option.label ?? option.value} />
+          )}
           renderOption={(option) => {
             const proxy = proxyById.get(option.value)
             if (!proxy) return <SelectorOption label={option.label || option.value} />

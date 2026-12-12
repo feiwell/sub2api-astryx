@@ -112,7 +112,8 @@ export function UsageWarning({ usage, platform }: { usage: AccountUsageInfo; pla
     return <Text type="supporting" role="alert">{usage.error || t(usage.needs_reauth ? 'admin.accounts.needsReauth' : 'admin.accounts.forbidden')}</Text>
   }
   if (!usage.error) return null
+  const errorKey = { access_token_expired: 'accessTokenExpired', unauthenticated: 'usageAuthenticationFailed', rate_limited: 'rateLimited' }[usage.error_code ?? ''] ?? 'usageError'
   return <Tooltip content={usage.error}><Text type="supporting" role="status">
-    {usage.error_code ? t(usage.error_code === 'rate_limited' ? 'admin.accounts.rateLimited' : 'admin.accounts.usageError') : usage.error}
+    {usage.error_code ? t(`admin.accounts.${errorKey}`) : usage.error}
   </Text></Tooltip>
 }
